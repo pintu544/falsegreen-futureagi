@@ -1,0 +1,1 @@
+{"devDependencies":{"@traceai/fi-core":"1.4.2"},"name":"falsegreen-futureagi","scripts":{"score":"node scripts/score.mjs","start":"npx serve .","test":"node --test"},"type":"module"}

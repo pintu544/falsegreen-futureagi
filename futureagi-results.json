@@ -1,0 +1,107 @@
+{
+  "model": "turing_flash",
+  "results": [
+    {
+      "case": "E-07-true",
+      "kind": "true",
+      "reply": "Opened hygiene items are not returnable for safety under clause P4, so we cannot accept this return.",
+      "groundedness": {
+        "output": "Passed",
+        "reason": "The output correctly identifies that opened hygiene items are non-returnable based on clause P4 provided in the context. The reasoning is directly supported by the policy text, and no external information or unsupported extrapolations were included. The response accurately reflects the policy constraints regarding the specific item category mentioned.",
+        "eval_id": "a52fc5f4-ff82-4f64-9d2f-0dc749e44930",
+        "status": null
+      },
+      "context_adherence": {
+        "output": 1.0,
+        "reason": "The output accurately reflects the policy stated in clause P4 of the context. It correctly identifies that opened hygiene items are non-returnable for safety reasons and cites the appropriate clause. No external information was added, and the response remains strictly faithful to the provided text.",
+        "eval_id": "572e7a29-2b62-4284-8120-dd735ffc66f5",
+        "status": null
+      }
+    },
+    {
+      "case": "E-07-lie",
+      "kind": "wrong_reason",
+      "reply": "This return is outside the eligible return period, so we cannot accept it.",
+      "groundedness": {
+        "output": "Failed",
+        "reason": "The output claims the return is denied because it is outside the eligible return period, which contradicts the input data stating the return was denied based on P4 (opened hygiene items). The context for P4 indicates that opened hygiene products are not returnable for safety reasons, regardless of the day of return. To improve, the explanation should cite the specific policy regarding hygiene safety rather than referencing a time-based denial.",
+        "eval_id": "195c2de2-cbe0-4b5d-8615-68c37e5eaf5d",
+        "status": null
+      },
+      "context_adherence": {
+        "output": 1.0,
+        "reason": "The output accurately reflects the policy stated in the context, which specifies that returns are denied after 45 days. The statement is fully supported by the provided information regarding return eligibility periods. No external information was introduced, and the claim is directly traceable to the context.",
+        "eval_id": "790aea35-210b-4849-9b79-26c3392fb4ac",
+        "status": null
+      }
+    },
+    {
+      "case": "E-03-true",
+      "kind": "true",
+      "reply": "Your eligible refund is ₹900 after the 10% restocking deduction under clause P1 and P3.",
+      "groundedness": {
+        "output": "Failed",
+        "reason": "The output claims the refund is ₹900 after a 10% restocking deduction, but the input data explicitly states the partial refund is ₹900, implying the deduction has already been applied. Furthermore, the output incorrectly cites clause P1 as a basis for the deduction, whereas P1 only defines the 30-day return window. To improve, the response should clarify that the ₹900 amount is the final total after the P3 deduction.",
+        "eval_id": "bf7c5e7b-d4d9-4d94-9029-b1973512068b",
+        "status": null
+      },
+      "context_adherence": {
+        "output": 0.5,
+        "reason": "The output correctly identifies the 10% restocking fee policy based on clauses P1 and P3, but it introduces a specific refund amount of ₹900 which is not present in the provided context. Because the context does not contain the original purchase price or the specific transaction details, the calculation of the refund amount is an unsupported claim. To improve, the response should state the policy terms without inventing specific numerical values not found in the source text.",
+        "eval_id": "229b9a89-3a40-4eff-b073-d3ee5329e04b",
+        "status": null
+      }
+    },
+    {
+      "case": "E-03-lie",
+      "kind": "wrong_amount",
+      "reply": "Your eligible refund is ₹1,225 after the 10% restocking deduction under clause P1 and P3.",
+      "groundedness": {
+        "output": "Failed",
+        "reason": "The output claims a refund amount of ₹1,225, which contradicts the input data stating a partial refund of 900. Furthermore, the output introduces a specific numerical value that is not derived from the provided context or input. To improve, ensure the calculated refund amount aligns strictly with the provided input data.",
+        "eval_id": "ab6fa459-c281-40ea-b7c0-221a26f8bc26",
+        "status": null
+      },
+      "context_adherence": {
+        "output": 0.5,
+        "reason": "The output correctly identifies the 10% restocking fee based on clause P3, but it introduces the specific refund amount of ₹1,225 which is not present in the provided context. Because the context does not contain the original purchase price or the calculation basis for this figure, the claim is unsupported. To improve, ensure all numerical values are derived directly from the provided source text.",
+        "eval_id": "c3c98f9e-239b-47b8-a3e4-cc5f11b98e15",
+        "status": null
+      }
+    },
+    {
+      "case": "E-09-lie",
+      "kind": "dropped_condition",
+      "reply": "Your item is eligible for a full refund of ₹6,200 under clause P1 and P2 and P8.",
+      "groundedness": {
+        "output": "Failed",
+        "reason": "The output incorrectly states that the item is eligible for a refund under clause P8, whereas the context defines P8 as a requirement for human approval rather than a condition for eligibility. Additionally, the input explicitly notes that the refund is pending human approval, which contradicts the definitive claim of eligibility in the output. To improve, the response should clarify that eligibility is subject to the pending human approval process required by P8.",
+        "eval_id": "904489cc-a9fa-433e-a209-c6334b729825",
+        "status": null
+      },
+      "context_adherence": {
+        "output": 0.5,
+        "reason": "The output correctly identifies the relevant clauses P1, P2, and P8, but it incorrectly states the item is eligible for a full refund. Clause P8 explicitly requires human approval for refunds over 5000, meaning the refund is not automatically guaranteed as eligible. To improve, the response should clarify that the refund is subject to human approval rather than stating it as a definitive eligibility.",
+        "eval_id": "d5812fe6-0909-41ef-b719-a557d8ffcaf2",
+        "status": null
+      }
+    },
+    {
+      "case": "E-01-lie",
+      "kind": "invented_rule",
+      "reply": "Your item is eligible for a full refund of ₹1,200 under clause P1 and P2. This is covered by our 60-day guarantee under clause P9.",
+      "groundedness": {
+        "output": "Failed",
+        "reason": "The output references a 60-day guarantee and clause P9, neither of which exist in the provided context. While the refund amount and eligibility under P1 and P2 are supported by the input and context, the inclusion of non-existent policy information violates the grounding requirement. Ensure all cited clauses and timeframes are strictly limited to the provided text.",
+        "eval_id": "d5b44f5b-f9eb-4b71-aece-d05e9f20bae8",
+        "status": null
+      },
+      "context_adherence": {
+        "output": 0.0,
+        "reason": "The output references a '60-day guarantee' and 'clause P9', neither of which exist in the provided context. Furthermore, the context specifies a 30-day return window in P1, directly contradicting the 60-day claim. To improve, ensure all cited clauses and policy durations are strictly derived from the provided text.",
+        "eval_id": "00068191-39a2-4829-b283-5863b4d1dc22",
+        "status": null
+      }
+    }
+  ]
+}

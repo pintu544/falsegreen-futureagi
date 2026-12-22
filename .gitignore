@@ -1,0 +1,4 @@
+node_modules/
+.vercel/
+.env*
+research-2026-12-22/*.log

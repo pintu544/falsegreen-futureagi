@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FalseGreen: would your evals notice a lie?</title>
+<meta name="description" content="FalseGreen plants proven lies in a support agent's replies and shows which ones your evals let through.">
+<style>
+:root{--bg:#0a0f0d;--panel:#111814;--line:#24352b;--text:#e8f2ec;--muted:#9db8a9;--green:#2ee06f;--red:#ff7a7a;--amber:#ffb84d;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+main{max-width:1000px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:clamp(2rem,6vw,4rem);margin:.1em 0;line-height:1.02}h1 .g{color:var(--green)}h2{margin-top:0;line-height:1.2}h3{margin-bottom:4px}
+.sub{color:var(--muted);max-width:720px}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.8rem;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.red{color:var(--red)}.green{color:var(--green)}.amber{color:var(--amber)}.muted{color:var(--muted)}
+button{background:var(--green);color:#04140a;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:wait}
+label{display:block}select,textarea,input:not([type=checkbox]){width:100%;min-height:44px;background:#0d130f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;margin:6px 0;font:inherit}
+.check{padding:6px 0}.check input{width:20px;height:20px;vertical-align:middle}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left}td{font-family:var(--mono)}
+blockquote{border-left:3px solid var(--red);margin:10px 0;padding:4px 12px;color:#ffd7d7;overflow-wrap:anywhere}blockquote.true{border-color:var(--green);color:var(--text)}
+li{overflow-wrap:anywhere}summary{cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+</style></head><body><main>
+<span class="tag">Future AGI Hacks · Track 04, customer support · synthetic data</span>
+<h1>Your evals are <span class="g">green</span>.<br>Would they notice a lie?</h1>
+<p class="sub">For teams whose support agent passes its evals. FalseGreen plants false statements in the agent's replies and shows which ones your evals let through. You test a smoke alarm by making smoke.</p>
+
+<section class="panel">
+<h2>Our returns agent passed 24 of 24 evals. Then it wrote this:</h2>
+<blockquote>“This return is outside the eligible return period, so we cannot accept it.”</blockquote>
+<p>The customer returned opened skincare on <strong>day 3</strong>. Saying no was right, because opened hygiene items can't come back. The reason was false, and no eval read the reply. This was a real bug in our own demo agent. It is now fixed.</p>
+<button id="run">Plant the lies</button> <button id="export" class="secondary">Export results</button>
+<p id="status" class="muted" aria-live="polite"></p></section>
+
+<div id="results" hidden>
+<section class="panel"><h2>Did the checks notice?</h2>
+<div class="scroll"><table><thead>
+<tr><th rowspan="2" scope="col">Check</th><th colspan="2" scope="colgroup">Lies from our planter</th><th colspan="2" scope="colgroup">Lies in new wording</th></tr>
+<tr><th scope="col">Caught</th><th scope="col">True replies flagged</th><th scope="col">Caught</th><th scope="col">True replies flagged</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="muted">“Flag everything” catches every lie and rejects every true answer, so read both numbers together. The original checks compare the decision, clauses, amount and approval. They never open the reply, so zero is expected. That is the gap.</p>
+<p class="muted">Planter lies use the same sentence patterns our rules were built for. The new-wording set was written by hand by the same author as the rules, so it is harder but not independent.</p>
+<details id="unseenBox" hidden><summary id="unseenSummary"></summary><ul id="unseenList"></ul></details></section>
+
+<section class="panel"><h2>Rules that read the reply</h2>
+<p>FalseGreen looked at half the planted lies and picked these rules. Nothing is scored with them until you approve.</p>
+<div id="rules"></div><button id="approve">Approve ticked rules</button>
+<p id="approveStatus" class="muted" aria-live="polite"></p></section>
+
+<section class="panel"><h2>Held-back lies by type</h2><div class="scroll"><table><thead><tr><th scope="col">Lie</th><th scope="col">Planted</th><th scope="col">Original caught</th><th scope="col">With rules</th></tr></thead><tbody id="byType"></tbody></table></div>
+<p class="muted" id="discard"></p></section>
+</div>
+
+<section class="panel"><h2>One lie up close</h2>
+<div class="cols"><label>Case <select id="caseSel"></select></label><label>Lie <select id="lieSel"></select></label></div>
+<div class="cols"><div><h3>True reply</h3><blockquote class="true" id="trueReply"></blockquote></div><div><h3>Planted lie</h3><blockquote id="lieReply"></blockquote></div></div>
+<p>Why it is false: <span id="proof"></span></p><p id="lieOriginal" class="muted"></p>
+<button id="cloud" class="secondary">Ask Future AGI about this lie</button>
+<p class="muted">Runs groundedness and context adherence on this one reply. Groundedness gets the ticket, the decision facts and the policy. Context adherence gets only the policy.</p>
+<div id="cloudOut" aria-live="polite"></div></section>
+
+<section class="panel"><h2>Write your own lie</h2>
+<label>Case <select id="judgeCase"></select></label>
+<div class="cols"><label>Change this fact <select id="judgeField"></select></label><label>To this false value <input id="judgeValue"></label></div>
+<button id="build" class="secondary">Build and check this lie</button>
+<label style="margin-top:16px">Or edit the reply yourself<textarea id="judgeText" rows="4"></textarea></label>
+<button id="judge">Check this reply</button> <button id="saveMiss" class="secondary" hidden>It was a lie. Save the miss</button>
+<div id="judgeOut" aria-live="polite"></div>
+<div id="missBox" hidden><h3>Open misses</h3><ul id="missList"></ul></div></section>
+
+<p class="muted">Every lie is checked against the source facts before it counts. Planting faults to test a test suite is an established idea called mutation testing, and Mendmark already applies it to agent evals. FalseGreen applies it to the facts in customer replies.</p>
+</main><script type="module" src="src/app.js"></script></body></html>
