@@ -5,7 +5,7 @@
 - **Track:** 04, Customer support and experience. Confirm against the participant guide, and check that the registered track can be changed.
 - **Team:** Tech Bro (solo)
 - **Live:** https://falsegreen-futureagi.vercel.app. This is still the old version until the next deploy.
-- **Repo:** not published yet
+- **Repo:** https://github.com/pintu544/falsegreen-futureagi (public)
 - **Video:** not recorded yet
 
 **One line:** FalseGreen plants proven lies in a support agent's replies and shows which ones your evals let through.
