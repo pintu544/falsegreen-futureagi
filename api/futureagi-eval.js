@@ -3,9 +3,19 @@ import { answerFor, plantLie, proveLie, LIE_TYPES } from '../src/falsegreen.js';
 import { POLICY } from '../src/engine.js';
 import { runFutureAgiEval } from '../lib/futureagi.js';
 
+const hits = new Map();
+function rateLimited(req) {
+  const ip = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+  const now = Date.now(), windowHits = (hits.get(ip) || []).filter(t => now - t < 60000);
+  windowHits.push(now); hits.set(ip, windowHits);
+  if (hits.size > 1000) hits.clear();
+  return windowHits.length > 10;
+}
+
 // Preset-only: server rebuilds the answer/lie. No arbitrary text, bounded burn.
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'POST only' });
+  if (rateLimited(req)) return res.status(429).json({ ok: false, error: 'Too many requests. Wait a minute and try again.' });
   const { caseId, lieType } = req.body || {};
   const testCase = CASES.find(c => c.id === caseId);
   if (!testCase || (lieType && !LIE_TYPES.includes(lieType)))

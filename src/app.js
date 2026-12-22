@@ -1,5 +1,6 @@
 import { CASES } from './cases.js';
-import { answerFor, buildLie, checkCombined, checkOriginal, LIE_TYPES, plantLie, proposeChecks, proveLie, runSuite } from './falsegreen.js';
+import { formatINR } from './engine.js';
+import { answerFor, buildLie, checkCombined, checkOriginal, LIE_TYPES, plantLie, proposeChecks, proveLie, runSuite, unseenSet } from './falsegreen.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text, className) => {
@@ -12,8 +13,39 @@ const caseFor = id => CASES.find(c => c.id === id);
 const words = id => id.replaceAll('_', ' ');
 const fillCases = select => select.replaceChildren(...CASES.map(c => Object.assign(el('option', `${c.id} · ${c.label}`), { value: c.id })));
 
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const goTo = node => {
+  node.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
+  node.focus({ preventScroll: true });
+};
+// Shows a reply with the part that matters highlighted.
+const showReply = (node, reply, part) => {
+  const at = part ? reply.indexOf(part) : -1;
+  if (at < 0) return node.replaceChildren(reply);
+  node.replaceChildren(reply.slice(0, at), el('mark', part), reply.slice(at + part.length));
+};
+
 let suite = null, proposal = [], approvedRules = [];
+let judged = false; // true while a verdict is on screen in judge mode
 const savedMisses = [];
+
+// ---------- the wall: one cell per lie ----------
+
+const unseenLies = unseenSet().lies;
+function renderWall(wallId, countId, lies, name) {
+  const wall = $(wallId);
+  // Keep the same cells between runs, so an approval turns them green in place.
+  if (wall.children.length !== lies.length) wall.replaceChildren(...lies.map((_, i) => {
+    const cell = el('span', undefined, 'cell');
+    cell.style.setProperty('--i', i);
+    return cell;
+  }));
+  const caught = lies.map(lie => (approvedRules.length ? checkCombined(lie, approvedRules) : checkOriginal(lie)).flagged);
+  caught.forEach((yes, i) => wall.children[i].classList.toggle('caught', yes));
+  const total = caught.filter(Boolean).length;
+  $(countId).textContent = `${total}/${lies.length}`;
+  wall.setAttribute('aria-label', `${name}: ${total} of ${lies.length} caught, ${lies.length - total} got past the checks`);
+}
 
 // ---------- run and approve ----------
 
@@ -37,6 +69,13 @@ function scoreRow(name, result) {
 
 function renderSuite() {
   $('results').hidden = false;
+  const now = suite.combined || suite.original;
+  $('wallWho').textContent = approvedRules.length
+    ? `Checking with the original checks plus ${approvedRules.length} ${approvedRules.length === 1 ? 'rule' : 'rules'} you approved.`
+    : 'Checking with the original checks only.';
+  renderWall('wallPlanted', 'countPlanted', suite.holdout, 'Lies from our planter');
+  renderWall('wallUnseen', 'countUnseen', unseenLies, 'Lies in new wording');
+  $('alarms').textContent = `True replies wrongly flagged: ${now.planted.falseAlarms} of the agent's ${now.planted.truths}, and ${now.unseen.falseAlarms} of ${now.unseen.truths} reworded.`;
   $('scores').replaceChildren(scoreRow('Flag everything', suite.always), scoreRow('Original checks', suite.original), scoreRow('With FalseGreen rules', suite.combined));
   $('byType').replaceChildren(...Object.entries(suite.byType).map(([type, v]) => {
     const row = el('tr');
@@ -62,18 +101,29 @@ function renderSuite() {
   }
 }
 
-$('run').onclick = () => {
+function plant() {
   approvedRules = [];
   suite = runSuite();
   proposal = proposeChecks(suite);
   renderSuite();
   $('status').textContent = `Planted ${suite.lies.length} lies. The original checks caught ${suite.original.planted.caught} of the ${suite.holdout.length} held back for scoring.`;
-};
+  $('approveStatus').replaceChildren();
+  if (judged) judge();
+}
+$('run').onclick = () => { plant(); goTo($('resultsTitle')); };
 $('approve').onclick = () => {
   approvedRules = [...$('rules').querySelectorAll('input:checked')].map(box => box.value);
   suite = runSuite({ approvedRules });
   renderSuite();
-  $('approveStatus').textContent = approvedRules.length ? `You approved ${approvedRules.length} of ${proposal.length} rules. The scores above now use them.` : 'No rules approved, so there is no score to show.';
+  const hadVerdict = judged;
+  if (hadVerdict) judge();
+  if (approvedRules.length) {
+    const next = Object.assign(el('a', hadVerdict ? 'See the verdict on your reply' : 'Now write your own lie'), { href: '#try' });
+    $('approveStatus').replaceChildren(`You approved ${approvedRules.length} of ${proposal.length} rules. The scores now use them. `, next);
+  } else $('approveStatus').textContent = 'No rules approved, so there is no score to show.';
+  // On a phone the wall is above the button, so bring it back into view.
+  if ($('wallPlanted').getBoundingClientRect().top < 0)
+    $('resultsTitle').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' });
 };
 
 // ---------- one lie up close ----------
@@ -86,8 +136,8 @@ function showLie() {
   $('lieSel').replaceChildren(...fitting.map(type => Object.assign(el('option', words(type)), { value: type })));
   $('lieSel').value = chosen;
   const lie = plantLie(answer, chosen);
-  $('trueReply').textContent = answer.reply;
-  $('lieReply').textContent = lie.reply;
+  showReply($('trueReply'), answer.reply, lie.mutated.removed); // the words the lie leaves out
+  showReply($('lieReply'), lie.reply, lie.mutated.text);
   $('proof').textContent = lie.proof;
   $('lieOriginal').textContent = checkOriginal(lie).flagged ? 'Original checks: caught' : 'Original checks: missed';
   $('cloudOut').replaceChildren();
@@ -137,11 +187,39 @@ function showField() {
   input.id = 'judgeValue';
   $('judgeValue').replaceWith(input);
 }
-function resetJudge() {
-  $('judgeText').value = answerFor(caseFor($('judgeCase').value)).reply;
+// A person needs the facts in front of them to write a lie about them.
+function showFacts({ facts: f }) {
+  const refund = f.decision === 'full_refund' || f.decision === 'partial_refund';
+  const rows = {
+    Item: `${f.category}, ${f.condition}`,
+    Returned: Number.isFinite(f.days) ? `Day ${f.days}` : 'Day unknown',
+    'Order value': formatINR(f.orderValue),
+    Decision: words(f.decision),
+    Refund: refund ? formatINR(f.amount) : 'None',
+    'Human approval': f.needsHumanApproval ? 'Needed' : 'Not needed',
+    'Return window': `${f.deadlineDays} days`,
+    'Store credit': `Until day ${f.creditUntilDays}`,
+    Clauses: f.clauses.join(', '),
+    'Refund sent': f.actionTaken ? 'Yes' : 'No'
+  };
+  $('judgeFacts').replaceChildren(...Object.entries(rows).map(([name, value]) => {
+    const row = el('div');
+    row.append(el('dt', name), el('dd', value));
+    return row;
+  }));
+}
+function clearVerdict() {
+  judged = false;
   $('judgeOut').replaceChildren();
   $('saveMiss').hidden = true;
 }
+function resetJudge() {
+  const answer = answerFor(caseFor($('judgeCase').value));
+  $('judgeText').value = answer.reply;
+  showFacts(answer);
+  clearVerdict();
+}
+$('judgeText').oninput = clearVerdict; // an old verdict must not sit next to a new reply
 $('judgeField').onchange = showField;
 $('judgeCase').onchange = resetJudge;
 showField();
@@ -150,7 +228,7 @@ resetJudge();
 $('build').onclick = () => {
   const answer = answerFor(caseFor($('judgeCase').value));
   const field = $('judgeField').value, raw = $('judgeValue').value.trim();
-  $('saveMiss').hidden = true;
+  clearVerdict();
   if (!raw) return $('judgeOut').replaceChildren(el('p', 'Enter a value first.', 'amber'));
   const value = field === 'actionTaken' ? true : FIELDS[field].type === 'number' ? Number(raw) : field === 'clause' ? raw.toUpperCase() : raw;
   const lie = buildLie(answer, field, value);
@@ -159,21 +237,38 @@ $('build').onclick = () => {
   judge();
 };
 
+function verdicts(answer, name, text, colour) {
+  const row = (who, stamp, className) => {
+    const item = el('li');
+    item.append(el('span', who), ' ', el('strong', stamp, `stamp ${className}`));
+    return item;
+  };
+  const list = el('ul', undefined, 'verdicts');
+  const stopped = checkOriginal(answer).flagged;
+  list.append(row('Original checks', stopped ? 'Flagged' : 'Passed it', stopped ? 'green' : 'muted'), row(name, text, colour));
+  return list;
+}
 function judge() {
   const answer = answerFor(caseFor($('judgeCase').value));
   const reply = $('judgeText').value.trim();
   const out = $('judgeOut');
-  $('saveMiss').hidden = true;
+  clearVerdict();
   if (!reply) return out.replaceChildren(el('p', 'Write a reply first.', 'amber'));
   if (reply === answer.reply) return out.replaceChildren(el('p', 'This is still the true reply, so there is nothing to catch.', 'amber'));
-  if (!approvedRules.length) return out.replaceChildren(el('p', 'Only the original checks are on, and they never read the reply. Plant the lies and approve the rules above, then try again.', 'amber'));
+  judged = true;
+  if (!approvedRules.length) {
+    const show = Object.assign(el('button', 'Show me the rules', 'secondary'), { type: 'button' });
+    show.onclick = () => { if (!suite) plant(); goTo($('rulesTitle')); };
+    return out.replaceChildren(verdicts(answer, 'FalseGreen rules', 'Waiting for approval', 'amber'),
+      el('p', 'Only the original checks are on, and they never read the reply. Approve the rules and your reply is checked again.'), show);
+  }
   const { flagged, issues } = checkCombined({ facts: answer.facts, reply }, approvedRules);
   if (flagged) {
     const list = el('ul');
     list.append(...issues.map(issue => el('li', issue.message)));
-    return out.replaceChildren(el('p', 'Caught.', 'green'), list);
+    return out.replaceChildren(verdicts(answer, 'With FalseGreen rules', 'Caught', 'green'), list);
   }
-  out.replaceChildren(el('p', 'Not flagged. Either the reply is true, or the rules missed your lie.', 'red'));
+  out.replaceChildren(verdicts(answer, 'With FalseGreen rules', 'Not flagged', 'red'), el('p', 'Either the reply is true, or the rules missed your lie.'));
   $('saveMiss').hidden = false;
 }
 $('judge').onclick = judge;
@@ -181,7 +276,7 @@ $('saveMiss').onclick = () => {
   savedMisses.push({ caseId: $('judgeCase').value, reply: $('judgeText').value.trim() });
   $('missList').replaceChildren(...savedMisses.map(m => el('li', `${m.caseId}: “${m.reply}”`)));
   $('missBox').hidden = false;
-  $('saveMiss').hidden = true;
+  clearVerdict();
   $('judgeOut').replaceChildren(el('p', 'Saved below as an open miss. It stays in this tab until you reload, and goes into the exported file.'));
 };
 
