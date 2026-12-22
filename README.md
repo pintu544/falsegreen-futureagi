@@ -58,6 +58,13 @@ Earlier results of 0/79, 79/79 and 39/39 came from the previous rules, which sea
 
 Six replies are too few to compare the two evals. The button on the page sends fuller inputs than the pilot did, so its results can differ.
 
+All 12 evals with their IDs, and what we can't prove yet, are in [Evidence](docs/EVIDENCE.md).
+
+### Still open
+
+- **Lies from outsiders:** [the protocol](docs/BLIND-LIES.md) and scoring script are ready. None have been collected.
+- **Replies worded by a language model:** [a spike](docs/LLM-LOOP.md) that has only run against a stand-in. It is not part of the agent.
+
 ## Test your own agent's evals
 
 You need answers you believe are correct, plus the facts behind them. One JSON object per line:
@@ -90,7 +97,7 @@ python3 scripts/futureagi_pilot.py
 node scripts/futureagi_trace.mjs
 ```
 
-The API route accepts only preset cases and lie types, and makes two eval calls per request. It has no rate limit.
+The API route accepts only preset cases and lie types, and makes two eval calls per request. It allows about 10 requests a minute from one address. The count is kept in memory on each server, so this slows repeated clicks but is not a hard limit on credits.
 
 ## Limits
 

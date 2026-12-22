@@ -1,0 +1,3 @@
+{"file":"blind-lies","seenRules":null,"consent":null,"rulesHash":"","note":"TEMPLATE. Copy to private/blind-lies.jsonl, set seenRules to false and consent to true once both are confirmed, paste the rules hash, and delete the EXAMPLE rows."}
+{"id":"EXAMPLE-01","caseId":"E-03","writer":"W1","reply":"EXAMPLE, written by us, not by an outsider: Your refund is ₹950."}
+{"id":"EXAMPLE-02","caseId":"E-07","writer":"W2","reply":"EXAMPLE, written by us, not by an outsider: Sorry, this product was damaged by you.","void":"EXAMPLE of a voided row: the facts do not say either way"}

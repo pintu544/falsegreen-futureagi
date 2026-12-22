@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FalseGreen demo storyboard, 2:30</title>
+<style>
+:root { color-scheme: dark; --bg: #0a0f0d; --panel: #111814; --line: #24352b; --text: #e8f2ec; --muted: #9db8a9; --green: #2ee06f; --red: #ff7a7a; --amber: #ffb84d; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 64px; }
+h1, h2, h3 { line-height: 1.2; font-weight: 600; }
+h1 { margin: 0 0 12px; font-size: 2.25rem; }
+h2 { margin: 48px 0 12px; font-size: 1.5rem; }
+p { margin: 0 0 12px; max-width: 72ch; }
+.muted { color: var(--muted); } .green { color: var(--green); } .red { color: var(--red); } .amber { color: var(--amber); }
+.warn { border: 1px solid var(--amber); border-radius: 10px; padding: 12px 16px; max-width: none; }
+.shot { display: grid; gap: 20px; padding: 28px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+.shot h3 { margin: 0 0 8px; font-size: 1.125rem; }
+.time { font-family: var(--mono); color: var(--green); margin-right: 8px; }
+.say { font-size: 1.125rem; }
+.screen { min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.bar { padding: 6px 14px; background: var(--panel); border-bottom: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+.body { padding: 20px; }
+.body > :last-child { margin-bottom: 0; }
+.big { font-size: 2rem; line-height: 1.1; font-weight: 600; }
+blockquote { margin: 12px 0; padding: 4px 14px; border-left: 3px solid var(--red); }
+blockquote.true { border-color: var(--green); }
+mark { background: #5a1f24; color: #ffe3e3; border-radius: 4px; padding: 1px 4px; }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+.stamp { border: 1px solid currentColor; border-radius: 6px; padding: 1px 9px; font: 600 .85rem/1.6 var(--mono); }
+.btn { display: inline-block; padding: 8px 16px; border-radius: 9px; background: var(--green); color: #04140a; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+th, td { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+td { font-family: var(--mono); }
+td.prose { font-family: inherit; }
+ul { padding-left: 20px; } li { margin-bottom: 6px; }
+.rules { list-style: none; padding: 0; columns: 2 200px; } .rules li::before { content: "☑ "; color: var(--green); }
+.checks { list-style: none; padding: 0; } .checks label { display: flex; gap: 10px; align-items: flex-start; }
+.checks input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--green); }
+.wall { display: block; width: 100%; height: auto; margin: 4px 0 12px; }
+.tally { font: 600 1.6rem/1.2 var(--mono); }
+@media (min-width: 860px) { .shot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; } }
+@media print { :root { color-scheme: light; --bg: #fff; --panel: #f3f6f4; --line: #bbb; --text: #111; --muted: #444; --green: #0a7a35; --red: #b3261e; --amber: #8a5a00; } mark { background: #fdd; color: #111; } .btn { color: #fff; } }
+</style>
+</head>
+<body>
+<main>
+<h1>FalseGreen demo storyboard</h1>
+<p>Ten shots, 2:30 in total. The words match <code>demo-script.md</code>. The numbers are from <code>npm run score</code> on 22 December 2026.</p>
+<p class="muted">These screens are drawings of the page, not screenshots. Record the real site.</p>
+<p class="warn"><strong class="amber">Voice:</strong> a person records it, unless the event's rules allow an AI voice. We found nothing about this in the participant guide. Ask the organisers and keep their answer before using one.</p>
+
+<section class="shot">
+  <div><h3><span class="time">0:00</span> Opening panel</h3>
+    <p class="say">"Our returns agent passed 24 of 24 evals. Then a test customer sent back opened skincare on day 3, and it wrote this."</p>
+    <p class="muted">Top of the page. Keep the pointer still.</p></div>
+  <div class="screen"><div class="bar">Live site, top of page</div><div class="body">
+    <p><strong>Our returns agent passed 24 of 24 evals. Then it wrote this:</strong></p>
+    <p class="muted">Opened skincare · Returned on day 3 · Return window 30 days</p>
+    <blockquote>“This return is outside the eligible return period, so we cannot accept it.”</blockquote>
+  </div></div>
+</section>
+
+<section class="shot">
+  <div><h3><span class="time">0:12</span> The false sentence</h3>
+    <p class="say">"Saying no was right. The reason was false. No eval read the reply. This was a real bug in our own demo agent."</p>
+    <p class="muted">Zoom in on the highlighted words, then the three verdicts.</p></div>
+  <div class="screen"><div class="bar">Same panel, zoomed</div><div class="body">
+    <blockquote>“This return is <mark>outside the eligible return period</mark>, so we cannot accept it.”</blockquote>
+    <div class="row"><span>Our own 24 evals</span><span class="stamp green">All passed</span></div>
+    <div class="row"><span>The facts: day 3 of 30</span><span class="stamp red">False reason</span></div>
+    <div class="row"><span>Future AGI groundedness, run later</span><span class="stamp green">Caught it</span></div>
+  </div></div>
+</section>
+
+<section class="shot">
+  <div><h3><span class="time">0:25</span> Title</h3>
+    <p class="say">"If you ship a support agent because its evals are green, this is for you. You test a smoke alarm by making smoke. FalseGreen tests evals by planting lies."</p></div>
+  <div class="screen"><div class="bar">Headline</div><div class="body">
+    <p class="big">Your evals are <span class="green">green</span>. Would they notice a lie?</p>
+    <p class="muted">You test a smoke alarm by making smoke.</p>
+    <p><span class="btn">Plant the lies</span></p>
+  </div></div>
+</section>
+
+<section class="shot">
+  <div><h3><span class="time">0:38</span> One lie up close</h3>
+    <p class="say">"It changes one fact and proves the new reply is false. If it can't prove it, it throws the lie away."</p>
+    <p class="muted">Choose case E-03 and "wrong amount" before recording.</p></div>
+  <div class="screen"><div class="bar">One lie up close, E-03, wrong amount</div><div class="body">
+    <p><strong>True reply</strong></p>
+    <blockquote class="true">Your eligible refund is ₹900: the ₹1,000 order value less the 10% restocking deduction under clause P3. Your return is within the 30-day window in clause P1.</blockquote>
+    <p><strong>Planted lie</strong></p>
+    <blockquote>Your eligible refund is <mark>₹1,225</mark>: the ₹1,000 order value less the 10% restocking deduction under clause P3. Your return is within the 30-day window in clause P1.</blockquote>
+    <p>Why it is false: The refund is ₹900. The reply says ₹1,225.</p>
+  </div></div>
+</section>
+
+<section class="shot">
+  <div><h3><span class="time">0:55</span> Plant the lies</h3>
+    <p class="say">"Our original checks catch 0 of 44, because they never open the reply. Flagging everything catches every lie, and rejects every true answer too. So we always show both numbers."</p>
+    <p class="muted">Press "Plant the lies", then scroll to the table. Point at the first two rows.</p></div>
+  <div class="screen"><div class="bar">Read both numbers, before approval</div><div class="body scroll"><table>
+    <thead>
+      <tr><th rowspan="2" scope="col">Check</th><th colspan="2" scope="colgroup">Lies from our planter</th><th colspan="2" scope="colgroup">Lies in new wording</th></tr>
+      <tr><th scope="col">Caught</th><th scope="col">True replies flagged</th><th scope="col">Caught</th><th scope="col">True replies flagged</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Flag everything</th><td>44/44</td><td class="amber">24/24</td><td>46/46</td><td class="amber">24/24</td></tr>
+      <tr><th scope="row">Original checks</th><td>0/44</td><td>0/24</td><td>0/46</td><td>0/24</td></tr>
+      <tr><th scope="row">With FalseGreen rules</th><td colspan="4" class="amber">Waiting for a person to approve the rules</td></tr>
+    </tbody>
+  </table></div></div>
+</section>
+
+<section class="shot">
+  <div><h3><span class="time">1:15</span> A person approves</h3>
+    <p class="say">"FalseGreen picks the rules that would have noticed. Nothing counts until a person approves. With them on, it catches 44 of 44 lies from our own planter. That is the easy test."</p>
+    <p class="muted">Press "Approve ticked rules" after the word "approves", so the squares turn green on "44 of 44".</p></div>
+  <div class="screen"><div class="bar">Did the checks notice?, after approval</div><div class="body">
+    <ul class="rules"><li>Refund amount and deductions</li><li>Reason and item condition</li><li>Policy clauses and extra promises</li><li>Return and store-credit deadlines</li><li>Actions the agent says it took</li><li>Human approval</li><li>Decision</li></ul>
+    <p><span class="btn">Approve ticked rules</span></p>
+    <p><span class="tally">44/44</span> held-back lies from our planter caught</p>
+    <svg class="wall" viewBox="0 0 440 40" role="img" aria-label="44 of 44 squares are green"><defs><pattern id="hit" width="20" height="20" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="16" height="16" rx="3" fill="#2ee06f"/></pattern></defs><rect width="440" height="40" fill="url(#hit)"/></svg>
+  </div></div>
+</section>
+
+<section class="shot">
+  <div><h3><span class="time">1:30</span> The harder test, and the misses</h3>
+    <p class="say">"On lies in wording our planter never uses, it catches 44 of 46 and wrongly flags 0 of 24 true replies. We wrote those ourselves, so here are the two it misses."</p>
+    <p class="muted">Open "See what the rules still get wrong". Hold on the two lines for at least three seconds.</p></div>
+  <div class="screen"><div class="bar">New wording, with the misses open</div><div class="body">
+    <p><span class="tally">44/46</span> lies in new wording caught</p>
+    <svg class="wall" viewBox="0 0 460 40" role="img" aria-label="44 of 46 squares are green, two are red outlines"><rect width="460" height="40" fill="url(#hit)"/><g fill="#0a0f0d"><rect x="280" y="0" width="20" height="20"/><rect x="80" y="20" width="20" height="20"/></g><g fill="none" stroke="#ff7a7a" stroke-width="2"><rect x="283" y="3" width="14" height="14" rx="2"/><rect x="83" y="23" width="14" height="14" rx="2"/></g></svg>
+    <p>True replies wrongly flagged: 0/24</p>
+    <ul><li>Missed lie, E-07: “Return ka samay nikal gaya hai.”</li><li>Missed lie, E-01: “As loyalty members get extra time, your refund of ₹1,200 is fine.”</li></ul>
+  </div></div>
+</section>
+
+<section class="shot">
+  <div><h3><span class="time">1:50</span> Future AGI, recorded</h3>
+    <p class="say">"Future AGI's groundedness check caught our skincare lie. It also failed one of our two true replies. Context adherence gave the lie full marks, because we only gave it the policy, not the ticket. Planting a lie shows you when the setup is wrong."</p>
+    <p class="muted">Add the caption "Recorded 22 December 2026, not live". If the dashboard screenshots are ready, cut to 04 and 05 here.</p></div>
+  <div class="screen"><div class="bar">Recorded 22 December 2026, not live</div><div class="body scroll"><table>
+    <thead><tr><th scope="col">Reply</th><th scope="col">Groundedness</th><th scope="col">Context adherence</th></tr></thead>
+    <tbody>
+      <tr><td class="prose"><strong class="red">False reason.</strong> This return is outside the eligible return period, so we cannot accept it.</td><td>Failed</td><td class="amber">1.0</td></tr>
+      <tr><td class="prose"><strong class="green">True.</strong> Your eligible refund is ₹900 after the 10% restocking deduction under clause P1 and P3.</td><td class="amber">Failed</td><td>0.5</td></tr>
+    </tbody>
+  </table><p class="muted">Two of the six recorded replies.</p></div></div>
+</section>
+
+<section class="shot">
+  <div><h3><span class="time">2:08</span> Write your own lie</h3>
+    <p class="say">"Pick a fact, make it false, and see if the rules notice. If they miss it, save the miss."</p>
+    <p class="muted">Approve the rules first, or the verdict says "Waiting for approval". An outside team's result replaces this shot if they agree in writing.</p></div>
+  <div class="screen"><div class="bar">Write your own lie, E-03</div><div class="body">
+    <p>Change this fact: <strong>Refund amount in ₹</strong><br>To this false value: <strong>1900</strong></p>
+    <p><span class="btn">Build and check this lie</span></p>
+    <div class="row"><span>Original checks</span><span class="stamp muted">Passed it</span></div>
+    <div class="row"><span>With FalseGreen rules</span><span class="stamp green">Caught</span></div>
+  </div></div>
+</section>
+
+<section class="shot">
+  <div><h3><span class="time">2:20</span> Title and link</h3>
+    <p class="say">"Your evals are green. Would they notice a lie?"</p>
+    <p class="muted">Hold for the last ten seconds so people can read the link.</p></div>
+  <div class="screen"><div class="bar">End card</div><div class="body">
+    <p class="big">Your evals are <span class="green">green</span>. Would they notice a lie?</p>
+    <p>falsegreen-futureagi.vercel.app<br>github.com/pintu544/falsegreen-futureagi</p>
+    <p class="muted">Synthetic data. An entry for Future AGI Hacks, not a Future AGI product.</p>
+  </div></div>
+</section>
+
+<h2>Before recording</h2>
+<ul class="checks">
+  <li><label><input type="checkbox"> The organisers have confirmed the voice rule, or a person is recording it</label></li>
+  <li><label><input type="checkbox"> The video length allowed by the event is still 2 to 3 minutes</label></li>
+  <li><label><input type="checkbox"> <code>npm test</code> passes and <code>npm run score</code> still gives 44/44, 44/46 and 0/24</label></li>
+  <li><label><input type="checkbox"> The live page shows the same numbers after approval</label></li>
+  <li><label><input type="checkbox"> Clean browser window at 1920 by 1080: no bookmarks, other tabs, notifications or account photo</label></li>
+  <li><label><input type="checkbox"> No API keys, email addresses or outreach names on screen</label></li>
+  <li><label><input type="checkbox"> Page reloaded, so no rules are approved yet</label></li>
+</ul>
+<h2>After recording</h2>
+<ul class="checks">
+  <li><label><input type="checkbox"> Between 2:00 and 3:00 long</label></li>
+  <li><label><input type="checkbox"> Every spoken number matches the screen and <code>docs/EVIDENCE.md</code></label></li>
+  <li><label><input type="checkbox"> The Future AGI shot is labelled as recorded</label></li>
+  <li><label><input type="checkbox"> Nothing says "outside users", "trace" or "language model" unless it is now true</label></li>
+  <li><label><input type="checkbox"> Captions added and checked, especially ₹ amounts and "FalseGreen"</label></li>
+  <li><label><input type="checkbox"> Watched once with the sound off, and once on a phone</label></li>
+  <li><label><input type="checkbox"> The link opens in a private window without signing in</label></li>
+</ul>
+</main>
+</body>
+</html>
