@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { CASES } from '../src/cases.js';
-import { decide, POLICY } from '../src/engine.js';
+import { decide, POLICY, runEvals } from '../src/engine.js';
 import { proposeChecks, runSuite } from '../src/falsegreen.js';
 
 const root = new URL('../', import.meta.url);
@@ -101,6 +101,46 @@ test("docs: the sheet for outsiders matches the agent's policy and replies", () 
 test('docs: links between documents resolve', () => {
   for (const page of ['README.md', 'SUBMISSION-PACK.md', 'demo-script.md', 'docs/EVIDENCE.md', 'docs/BLIND-LIES.md', 'docs/LLM-LOOP.md'])
     for (const [, path] of read(page).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) assert.ok(existsSync(new URL(path, new URL(page, root))), `${page} ${path}`);
+});
+// The manual "Do the numbers match?" checklist in EVIDENCE.md, automated for every
+// surface that hard-codes a number the tests above do not already derive: the site's
+// larger-run paragraph, the demo script's not-spoken note, the README's planted counts,
+// the submission pack's shorthand, and the withdrawn-score rule (archive included).
+test('docs: site, script and pack hard-coded numbers match the code and recorded files', () => {
+  const readme = read('README.md'), pack = read('SUBMISSION-PACK.md'), page = read('index.html'), og = read('og.svg');
+  const evals = runEvals(CASES), passed = evals.results.filter(r => r.passed).length;
+  for (const text of [readme, page, script, storyboard, pack])
+    assert.ok(text.includes(`passed ${passed} of ${evals.total}`), `${passed} of ${evals.total}`);
+  assert.ok(og.includes(`passed all ${evals.total} of its own evals`) && og.includes(`Our own ${evals.total} evals`));
+
+  assert.ok(readme.includes(
+    `planted ${before.lies.length} lies: ${before.learn.length} to pick rules from and ${before.holdout.length} held back for scoring. It threw away ${before.discarded.length} other candidates.`));
+  assert.equal(planted.falseAlarms, unseen.falseAlarms);
+  assert.equal(planted.truths, unseen.truths);
+  assert.ok(pack.includes(`It wrongly flagged ${planted.falseAlarms} of ${planted.truths} true replies in each set.`));
+
+  const { summary } = JSON.parse(read('futureagi-large-results.json'));
+  const g = summary.groundedness, a = summary.context_adherence;
+  const word = n => ({ 0: 'no', 1: 'one' })[n] ?? n;
+  assert.ok(page.includes(
+    `used ${g.lies.total + g.trueReplies.total} replies: ${g.trueReplies.total} true, and ${g.lies.total} lies from our own planter. ` +
+    `Groundedness caught ${g.lies.caught} lies and failed ${word(g.trueReplies.falseAlarms)} true replies. ` +
+    `Context adherence, still given only the policy, caught ${a.lies.caught} lies and failed ${word(a.trueReplies.falseAlarms)} true reply.`));
+  assert.ok(script.includes(
+    `A larger run on 23 December used ${g.lies.total + g.trueReplies.total} replies. ` +
+    `Groundedness caught ${g.lies.caught} of ${g.lies.scored} lies and failed ${g.trueReplies.falseAlarms} of ${g.trueReplies.scored} true replies. ` +
+    `Context adherence caught ${a.lies.caught} of ${a.lies.scored} and failed ${a.trueReplies.falseAlarms} of ${a.trueReplies.scored}`));
+  assert.ok(pack.includes(
+    `(groundedness ${g.lies.caught}/${g.lies.scored}, ${g.trueReplies.falseAlarms}/${g.trueReplies.scored}; ` +
+    `context adherence ${a.lies.caught}/${a.lies.scored}, ${a.trueReplies.falseAlarms}/${a.trueReplies.scored})`));
+
+  // Withdrawn scores may only appear labelled as withdrawn; the pre-22-Dec archive
+  // must carry that label itself, since a repo reader can land on it directly.
+  for (const text of [readme, pack, evidence, script, storyboard, page, og])
+    for (const line of text.split('\n').filter(l => /0\/79|79\/79|39\/39/.test(l)))
+      assert.match(line, /earlier|old|withdrawn|don't quote/i, line);
+  for (const file of ['README.md', 'SUBMISSION-PACK.md', 'demo-script.md', 'index.html'])
+    assert.match(read(`docs/before-2026-12-22/${file}`).slice(0, 400), /withdrawn/i, file);
 });
 test("docs: people's lies stay out of git and off the site", () => {
   assert.match(read('.gitignore'), /^private\/$/m);

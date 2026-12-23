@@ -1,3 +1,5 @@
+> **Withdrawn archive (before 22 December 2026).** Kept only so tests can run the old agent. Its scores (0/79, 79/79, 39/39), Track 02 and "writes the missing check" claim are withdrawn — do not quote them. Current numbers: [docs/EVIDENCE.md](../EVIDENCE.md).
+
 # Submission pack — FalseGreen (DO NOT SUBMIT without Pintu go)
 Track 02 Engineering at enterprise scale · Team Tech Bro solo
 Live: https://falsegreen-futureagi.vercel.app

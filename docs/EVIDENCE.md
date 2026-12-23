@@ -223,3 +223,11 @@ Check each number in every place it appears, right before recording and again be
 - [ ] Every number spoken in the video matches
 - [ ] 79/79 and 39/39 appear only as withdrawn scores
 - [ ] Any new outsider or Future AGI result is added here first, with its date
+
+Most of this table is now enforced by `tests/docs.test.js`, which derives each number
+from the code or the recorded JSON and fails if a surface disagrees: README, this file,
+the submission pack, the demo script and storyboard, the site's hard-coded paragraphs
+and the share image, plus the withdrawn-score rule above (the `before-2026-12-22/`
+archive carries a withdrawn banner, checked by the same test). Still manual, because
+no test can see them: the live page after approval, the trace attributes, and the
+numbers as actually spoken in the recorded video.
