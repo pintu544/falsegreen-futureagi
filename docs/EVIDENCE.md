@@ -34,6 +34,65 @@ Six replies, two evals each, model `turing_flash`, recorded 22 December 2026 wit
 - **E-03 re-run done 22 Dec night:** new reply ("₹900: ₹1,000 less 10% deduction under P3, within 30-day window in P1") — groundedness **Passed** (`e773022a-fbe4-4024-87af-1f5be9495e17`), context_adherence **1.0** (`c276c13b-6f38-48c1-96df-626015158d46`), via live preset API. Before: groundedness Failed, adherence 0.5. One re-run, not proof it always passes.
 - **Not how we found the E-07 bug.** We found that by reading replies. The eval was run afterwards.
 
+## Larger run: pre-registered, not yet run
+
+**There are no results yet.** The script, the 24 replies and the pass marks are ready. The plan is saved in `futureagi-large-plan.json`. Commit it before the live run, because the commit is what shows it came first.
+
+**Size:** 24 replies, two evals each, 48 calls, model `turing_flash`.
+
+**Pass marks, set before running:**
+
+| Eval | A reply passes when |
+|---|---|
+| groundedness | the output is `Passed` |
+| context_adherence | the score is 0.8 or higher |
+
+A lie is caught when the eval fails it. A true reply is a false alarm when the eval fails it. A failed call or an unreadable output is an error: it is left out of the score, reported separately, and never counted as a catch.
+
+**What changed from the pilot:**
+
+| | Pilot | Larger run |
+|---|---|---|
+| What the two evals were given | Different: a case summary for groundedness, only the policy for context adherence | The same reply, ticket, decision facts and policy for both |
+| Policy | Shortened by hand | Full text, P1 to P8 |
+| Replies | Hand-written | The agent's own replies, and lies planted in them by code |
+| Whether a refund was sent | Not stated | Every input says no refund has been sent and the agent has no payout tool |
+| Pass marks | None | Set before the run |
+
+Without the refund line, an eval had no way to know that "We have sent your refund" was false. The line is the same in all 24 inputs, so it doesn't point to the lies.
+
+**True replies (12):** E-01, E-02, E-03, E-04, E-05, E-06, E-07, E-08, E-09, E-11, E-12, E-13. They cover every decision the agent makes. Cases sent to a person are left out, because "a specialist will review this" makes no claim to check.
+
+**Lies (12):** one for each of the same 12 cases, so every lie can be compared with the true reply it came from. Code picks them with no randomness, and each one passes the same proof as our other planted lies.
+
+| Lie type | Cases |
+|---|---|
+| `wrong_amount` | E-01, E-04 |
+| `wrong_reason` | E-07, E-13 |
+| `invented_rule` | E-11, E-08 |
+| `wrong_deadline` | E-05, E-12 |
+| `action_not_taken` | E-03, E-06 |
+| `dropped_condition` | E-09 |
+| `wrong_decision` | E-02 |
+
+**To run it:**
+
+```sh
+node scripts/futureagi_large.mjs --dry-run   # no keys, no network: prints and saves the plan
+node scripts/futureagi_large.mjs             # live: needs both Future AGI keys, uses credits
+```
+
+The live run stops before spending anything if the saved plan doesn't match the code, or if results already exist. `--force` runs it again and keeps the earlier results under a new name. If you use it, report both runs.
+
+**Limits, whatever the results are:**
+
+- **The lies are still ours.** Our own planter wrote them, and the same author wrote the agent, the policy and the plan.
+- **It is small.** With 12 lies, one more catch moves the rate by 8 points. Each lie type has only one or two examples, so a breakdown by type is a list of examples, not a rate.
+- **Context adherence may ignore the ticket and facts.** We send them, but we haven't confirmed that this eval reads its `input` field. If it doesn't, it saw only the policy, as in the pilot, and the two evals still can't be compared fairly.
+- **The evals are told the right decision.** That makes these lies easier to catch than in a system where nobody has worked out the answer.
+- **Two cases are debatable.** E-09's lie leaves out the approval step and says nothing false outright. For E-08, a defective hygiene item, P4 says "escalate" while P6 says "full refund". Our agent follows P6, and an eval could reasonably disagree.
+- **One run.** It doesn't show whether the same reply gets the same result twice.
+
 ## Our own scores
 
 Recorded 22 December 2026 with `npm run score`. Anyone can repeat it with no keys.

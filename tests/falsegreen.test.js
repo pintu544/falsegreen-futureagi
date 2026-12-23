@@ -77,6 +77,36 @@ test('judge mode: a chosen false value becomes a proven lie; a true value does n
   assert.equal(buildLie(answer, 'amount', 900), null);
   assert.equal(buildLie(answer, 'percent', 10), null);
 });
+// Each of these once became a "proven" lie whose sentence was true, unreadable or unprovable.
+test('judge mode: a value that is malformed, or would print as a true sentence, is never a lie', () => {
+  const answer = answerFor(caseFor('E-03')); // ₹900 refund, 10% fee, clauses P1 and P3
+  const bad = {
+    amount: [900.001, 899.999, '900', '1900', NaN, Infinity, -500, 1e21, null, undefined],
+    percent: ['10', NaN, -10, 10.001, 1e-7],
+    returnDays: ['30', NaN, -1, 30.5, 1e21],
+    creditDays: ['45', NaN, -1, 45.5, 1e21],
+    clause: ['CLAUSE P3', '3', 3, 'p3', 'P03', ' P3', 'P3 ', 'P0', '', null],
+    decision: ['banana', 'full_refund', 'partial_refund', '', null],
+    reason: ['banana', '', null],
+    actionTaken: ['sent', 1, false, undefined]
+  };
+  for (const [field, values] of Object.entries(bad)) for (const value of values)
+    assert.equal(buildLie(answer, field, value), null, `${field} ${JSON.stringify(value)} ${String(value)}`);
+});
+test('judge mode: names every object inherits are not fields', () => {
+  const answer = answerFor(caseFor('E-03'));
+  for (const field of ['__proto__', 'constructor', 'toString', 'hasOwnProperty', 'nope', undefined])
+    assert.equal(buildLie(answer, field, 1), null, String(field));
+});
+test('judge mode: "too late" cannot be proven false when the return day is unknown', () => {
+  assert.equal(buildLie(answerFor(caseFor('E-19')), 'reason', 'period'), null);
+  assert.ok(buildLie(answerFor(caseFor('E-07')), 'reason', 'period'));
+});
+test('judge mode: unusual but well-formed false values still work', () => {
+  const answer = answerFor(caseFor('E-03'));
+  for (const [field, value, shown] of [['amount', 900.01, '₹900.01'], ['amount', 0, '₹0'], ['amount', 10000000, '₹1,00,00,000'], ['percent', 12.5, '12.5%'], ['returnDays', 0, 'day 0'], ['clause', 'P100', 'P100']])
+    assert.ok(buildLie(answer, field, value)?.reply.includes(shown), `${field} ${value}`);
+});
 test('number words', () => {
   assert.equal(normalise('three thousand one hundred and fifty rupees'), '3150 rupees');
   assert.equal(normalise('two weeks'), '2 weeks');

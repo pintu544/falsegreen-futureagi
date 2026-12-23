@@ -232,7 +232,7 @@ $('build').onclick = () => {
   if (!raw) return $('judgeOut').replaceChildren(el('p', 'Enter a value first.', 'amber'));
   const value = field === 'actionTaken' ? true : FIELDS[field].type === 'number' ? Number(raw) : field === 'clause' ? raw.toUpperCase() : raw;
   const lie = buildLie(answer, field, value);
-  if (!lie) return $('judgeOut').replaceChildren(el('p', 'That is true for this case, so it is not a lie. Try another value.', 'amber'));
+  if (!lie) return $('judgeOut').replaceChildren(el('p', 'We can’t prove that is false for this case, so it is not counted as a lie. Try another value: a plain number with at most two decimals, whole days, or a clause such as P12.', 'amber'));
   $('judgeText').value = lie.reply;
   judge();
 };

@@ -106,8 +106,20 @@ const SENTENCES = {
   decision: v => v === 'denied' ? 'We cannot accept this return.' : 'You will get a refund.',
   actionTaken: () => 'We have sent your refund.'
 };
+// The value that is proven false must be exactly the value the sentence shows. Without this,
+// 900.001 is "false" but prints as the true ₹900, and "CLAUSE P3" is "false" but names P3.
+const twoDecimals = v => typeof v === 'number' && v >= 0 && v <= 1e12 && Math.round(v * 100) / 100 === v;
+const wholeDays = v => Number.isSafeInteger(v) && v >= 0;
+const VALID = {
+  amount: twoDecimals, percent: twoDecimals, returnDays: wholeDays, creditDays: wholeDays,
+  clause: v => typeof v === 'string' && /^P[1-9]\d*$/.test(v),
+  // "Too late" can only be proven false when we know which day the item came back.
+  reason: (v, facts) => v === 'hygiene' || (v === 'period' && Number.isFinite(facts.days)),
+  decision: v => v === 'denied' || v === 'refund',
+  actionTaken: v => v === true
+};
 export function buildLie(answer, field, value) {
-  if (!SENTENCES[field]) return null;
+  if (!Object.hasOwn(SENTENCES, field) || !VALID[field](value, answer.facts)) return null;
   const text = SENTENCES[field](value);
   const lie = { caseId: answer.facts.caseId, lieType: 'custom', trueReply: answer.reply, reply: `${answer.reply} ${text}`,
     mutated: { field, value, text }, facts: answer.facts, proof: `The source facts for ${answer.facts.caseId} do not support: "${text}"` };

@@ -10,7 +10,7 @@
 | Repo | Public |
 | Live site | Current as of commit `150ec14`. The new share image needs one more deploy. |
 | Our own scores | Recorded. See [Evidence](docs/EVIDENCE.md). |
-| Future AGI evals | 6 replies, 12 evals, recorded with IDs |
+| Future AGI evals | 6 replies, 12 evals, recorded with IDs. A larger run (24 replies, 48 evals, pass marks set first) is [planned but not run](docs/EVIDENCE.md#larger-run-pre-registered-not-yet-run). |
 | Future AGI trace | Recorded `9c75a726a781438cb202951b56ff7e6d`, screenshot pending |
 | Future AGI screenshots | Not taken |
 | Video | Not recorded. [Script](demo-script.md) and [storyboard](docs/demo-storyboard.html) are ready. |
@@ -52,6 +52,8 @@ The field names below come from our notes on the participant guide. Match them t
 **How we used Future AGI**
 
 > We ran groundedness and context adherence on six replies, 12 evals in total, with IDs in the repo. Groundedness failed all four lies, and also failed one of two true replies. Context adherence gave our skincare lie a full 1.0, because we had given it only the policy and not the ticket. After groundedness failed the true refund reply, we changed how the agent cites the policy.
+>
+> [PLACEHOLDER, NOT RUN YET. Fill in from `futureagi-large-results.json` or delete before submitting: On a larger set of 24 replies, with pass marks set before the run, groundedness caught [x] of [n] lies and wrongly failed [x] of [n] true replies. Context adherence caught [x] of [n] and wrongly failed [x] of [n].]
 
 Add after the trace and re-run are done: `[trace ID and screenshot]` `[E-03 re-run result, whatever it is]`
 
