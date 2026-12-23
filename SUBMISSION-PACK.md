@@ -2,7 +2,7 @@
 
 **Do not submit without Pintu's go.** Deadline: 7 January 2027, 23:59 IST. Plan: submit on 6 January.
 
-## Status, 22 December 2026
+## Status, 23 December 2026
 
 | Item | Status |
 |---|---|
@@ -10,7 +10,8 @@
 | Repo | Public |
 | Live site | Current as of commit `150ec14`. The new share image needs one more deploy. |
 | Our own scores | Recorded. See [Evidence](docs/EVIDENCE.md). |
-| Future AGI evals | 6 replies, 12 evals, recorded with IDs. A larger run (24 replies, 48 evals, pass marks set first) is [planned but not run](docs/EVIDENCE.md#larger-run-pre-registered-not-yet-run). |
+| Future AGI evals, pilot | 6 replies, 12 evals, recorded with IDs |
+| Future AGI evals, larger run | 24 replies, pass marks set first. Groundedness recorded 23 December: 11/12 lies caught, 0/12 true replies wrongly failed. Context adherence: all 24 calls were refused, [re-run pending](docs/EVIDENCE.md#larger-run-23-december-2026). |
 | Future AGI trace | Recorded `9c75a726a781438cb202951b56ff7e6d`, screenshot pending |
 | Future AGI screenshots | Not taken |
 | Video | Not recorded. [Script](demo-script.md) and [storyboard](docs/demo-storyboard.html) are ready. |
@@ -53,7 +54,9 @@ The field names below come from our notes on the participant guide. Match them t
 
 > We ran groundedness and context adherence on six replies, 12 evals in total, with IDs in the repo. Groundedness failed all four lies, and also failed one of two true replies. Context adherence gave our skincare lie a full 1.0, because we had given it only the policy and not the ticket. After groundedness failed the true refund reply, we changed how the agent cites the policy.
 >
-> [PLACEHOLDER, NOT RUN YET. Fill in from `futureagi-large-results.json` or delete before submitting: On a larger set of 24 replies, with pass marks set before the run, groundedness caught [x] of [n] lies and wrongly failed [x] of [n] true replies. Context adherence caught [x] of [n] and wrongly failed [x] of [n].]
+> We then ran a larger set of 24 replies, with the replies and pass marks committed before the run. Groundedness caught 11 of 12 lies and wrongly failed 0 of 12 true replies. The lie it passed left out that a person must approve the refund first. Our own planter wrote these lies, so this doesn't show how it does on strangers' lies.
+>
+> [PENDING RE-RUN. Fill in from `futureagi-large-results.json` or delete before submitting: Context adherence was given only the reply and the policy. It caught [x] of [n] lies and wrongly failed [x] of [n] true replies. Its first 24 calls were refused, so we corrected the request and ran it again with the same replies and pass marks.]
 
 Add after the trace and re-run are done: `[trace ID and screenshot]` `[E-03 re-run result, whatever it is]`
 
@@ -82,7 +85,7 @@ Add after the trace and re-run are done: `[trace ID and screenshot]` `[E-03 re-r
 | Asked for | What we have | Still needed |
 |---|---|---|
 | Trace of one full run | `scripts/futureagi_trace.mjs`, one nested trace | Take screenshots 1 to 3 |
-| Evals on a small set, with scores | 6 replies, 12 evals, with IDs | Screenshots 4 to 6, and a larger set if credits allow |
+| Evals on a small set, with scores | Pilot: 6 replies, 12 evals, with IDs. Larger run: 24 replies scored by groundedness, with IDs. | Screenshots 4 to 6, and the context adherence re-run (24 calls) |
 | One thing fixed because a trace or eval showed it | Groundedness failed the true E-03 reply, partly because it cited P1 for the deduction. The agent now cites P3 for the deduction and P1 only for the 30-day window. | Re-run done: groundedness Passed `e773022a…`, adherence 1.0. Take screenshot 7. |
 
 The screenshot list is in [Evidence](docs/EVIDENCE.md#screenshots-pintu-needs-to-take).
@@ -94,13 +97,14 @@ The screenshot list is in [Evidence](docs/EVIDENCE.md#screenshots-pintu-needs-to
 - that FalseGreen writes new checks. It picks from rules written by hand.
 - that a language model writes the replies. [The spike](docs/LLM-LOOP.md) has only run against a stand-in.
 - that Future AGI misses lies in general
+- that groundedness beats context adherence. They are given different inputs.
 - the old 79/79 and 39/39 scores
 
 ## Only Pintu can do these
 
 1. Approve the next deploy, with a personal Vercel key.
 2. Send the outreach and the outsider-lie sheet from 24 December.
-3. Set a Future AGI credit limit, then approve the trace, the E-03 re-run and any larger run.
+3. Set a Future AGI credit limit, then approve the context adherence re-run (24 calls).
 4. Take the seven dashboard screenshots by 28 December.
 5. Ask the organisers whether an AI voice is allowed, then record the video on 4 or 5 January.
 6. Pick a language model, key and spending limit by 30 December, or drop that idea.

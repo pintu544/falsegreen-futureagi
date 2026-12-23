@@ -58,7 +58,11 @@ Earlier results of 0/79, 79/79 and 39/39 came from the previous rules, which sea
 
 Six replies are too few to compare the two evals. The button on the page sends fuller inputs than the pilot did, so its results can differ.
 
-All 12 evals with their IDs, and what we can't prove yet, are in [Evidence](docs/EVIDENCE.md).
+A larger run on 23 December 2026 used 24 replies, 12 true and 12 with a planted lie. We committed the replies and pass marks before running it. Groundedness caught 11 of 12 lies and wrongly failed 0 of 12 true replies. The lie it passed left out that a person must approve the refund first. Our own planter wrote these lies too, so this doesn't show how it does on lies from strangers.
+
+Context adherence has no scores in this run yet: the API refused all 24 of its calls, and the re-run with a corrected request is pending.
+
+The evals with their IDs, the change to the plan, and what we can't prove yet are in [Evidence](docs/EVIDENCE.md).
 
 ### Still open
 

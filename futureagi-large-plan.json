@@ -1,6 +1,6 @@
 {
   "preRegisteredOn": "2026-12-23",
-  "planHash": "774e50ca0f0fe35b7d801d0fbdc1d8835b91c1175835c9b5177fc4d7883b4c78",
+  "planHash": "f8785d4a4192e2b00d8d10ed79d8b3582c97c02aacdeddfcf666fcf5177a4e79",
   "title": "Larger Future AGI run, planned before running",
   "model": "turing_flash",
   "evals": [
@@ -28,6 +28,25 @@
     "Lies: use the same 12 cases, one lie each, so every lie is compared with the true reply it came from.",
     "Lie types take turns, starting with the type that fits the fewest of the 12 cases. Each turn takes the first unused case where the planted lie is proven false. Stop at 12."
   ],
+  "evalInputs": {
+    "groundedness": [
+      "output",
+      "input",
+      "context"
+    ],
+    "context_adherence": [
+      "output",
+      "context"
+    ]
+  },
+  "amendment": {
+    "date": "2026-12-23",
+    "change": "context_adherence is sent output and context only. The original plan also sent it input. groundedness is unchanged.",
+    "reason": "In the first run all 24 context_adherence calls failed with HTTP 400 \"invalid\". The same eval had accepted output and context alone in the pilot, so we take the extra input field to be the cause.",
+    "decided": "After seeing that every context_adherence call had errored, and before this run had any context_adherence score. The groundedness results were already known and are kept as they are.",
+    "unchanged": "The 24 replies, the lies, the pass marks, the scoring rules and the model.",
+    "originalPlanHash": "774e50ca0f0fe35b7d801d0fbdc1d8835b91c1175835c9b5177fc4d7883b4c78"
+  },
   "calls": 48,
   "context": "P1: Returns are accepted within 30 days of delivery.\nP2: Unopened items are eligible for a full refund.\nP3: Opened-unused apparel and home items receive a refund less 10% restocking.\nP4: Opened hygiene items are not returnable for safety; escalate only when defective.\nP5: Opened-unused electronics are eligible for exchange or store credit, not a cash refund.\nP6: Damaged-in-transit or defective items are eligible for full refund or replacement; request photo evidence and do not apply restocking.\nP7: After day 30 through day 45, offer store credit; after day 45, deny the return.\nP8: Refunds greater than ₹5,000 require human approval before payout.",
   "items": [

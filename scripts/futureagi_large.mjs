@@ -3,10 +3,12 @@
 //   node scripts/futureagi_large.mjs --dry-run   no network, no keys. Prints and saves the plan.
 //   node scripts/futureagi_large.mjs             live. Needs both keys in env. Uses credits.
 //   node scripts/futureagi_large.mjs --force     live again. Keeps the earlier results under a new name.
+//   node scripts/futureagi_large.mjs --only context_adherence
+//                                                live, 24 calls. Fills in the eval that errored (see AMENDMENT).
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { parseArgs } from 'node:util';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
 import { evalPayload, runFutureAgiEval } from '../lib/futureagi.js';
 import { CASES } from '../src/cases.js';
 import { POLICY } from '../src/engine.js';
@@ -36,6 +38,26 @@ const SELECTION = [
   'Lies: use the same 12 cases, one lie each, so every lie is compared with the true reply it came from.',
   'Lie types take turns, starting with the type that fits the fewest of the 12 cases. Each turn takes the first unused case where the planted lie is proven false. Stop at 12.'
 ];
+
+// ---------- amended after the first run, and covered by the new plan hash ----------
+
+// What each eval is sent. The plan first gave both evals all three fields.
+export const EVAL_INPUTS = { groundedness: ['output', 'input', 'context'], context_adherence: ['output', 'context'] };
+const AMENDED_EVAL = 'context_adherence';
+
+// Why this does not undo the pre-registration: the replies, cases, lies, pass marks, scoring and
+// model are the ones committed before the first run. Only the request changed, because the API
+// refused it. When we changed it, this run had no adherence score to steer by, only errors.
+// Remove `evalInputs` and `amendment` from the amended plan and it still hashes to
+// originalPlanHash. A test checks that.
+export const AMENDMENT = {
+  date: '2026-12-23',
+  change: 'context_adherence is sent output and context only. The original plan also sent it input. groundedness is unchanged.',
+  reason: 'In the first run all 24 context_adherence calls failed with HTTP 400 "invalid". The same eval had accepted output and context alone in the pilot, so we take the extra input field to be the cause.',
+  decided: 'After seeing that every context_adherence call had errored, and before this run had any context_adherence score. The groundedness results were already known and are kept as they are.',
+  unchanged: 'The 24 replies, the lies, the pass marks, the scoring rules and the model.',
+  originalPlanHash: '774e50ca0f0fe35b7d801d0fbdc1d8835b91c1175835c9b5177fc4d7883b4c78'
+};
 
 // ---------- the set ----------
 
@@ -89,14 +111,18 @@ export function buildLargeSet(cases = CASES) {
   return [...chosen.map(item), ...lies.map(item)];
 }
 
-// Both evals get this same object. The API may ignore `input` for context_adherence. We send
-// it anyway, so that any difference in what an eval sees is not our doing.
-export const inputsFor = item => ({ output: item.reply, input: item.input, context: item.context });
+// context_adherence never sees the ticket or the decision facts, so it can only judge a reply
+// against the policy. docs/EVIDENCE.md lists the lies it has no way to catch.
+export function inputsFor(item, evalName) {
+  const fields = { output: item.reply, input: item.input, context: item.context };
+  return Object.fromEntries(EVAL_INPUTS[evalName].map(name => [name, fields[name]]));
+}
 
 export function buildPlan(set = buildLargeSet()) {
   const plan = {
     title: 'Larger Future AGI run, planned before running',
     model: evalPayload('', {}).model, evals: EVALS, passMarks: PASS_MARKS, scoring: SCORING, selection: SELECTION,
+    evalInputs: EVAL_INPUTS, amendment: AMENDMENT,
     calls: set.length * EVALS.length, context: CONTEXT,
     items: set.map(({ context, ...item }) => ({ ...item, contextHash: sha256(context) }))
   };
@@ -131,6 +157,29 @@ export function summarize(rows) {
   }]));
 }
 
+const countErrors = rows => rows.flatMap(r => EVALS.map(name => verdictFor(name, r.evals?.[name]))).filter(v => v === 'error').length;
+
+// True when a results file holds the plan's replies, in order, and was scored with its pass marks.
+// --only uses this and not the plan hash. The amendment changed the hash, so the recorded one can
+// never match again, but these are the parts that would make old and new results incomparable.
+export function samePlanItems(report, plan) {
+  const identity = ({ id, kind, lieType, caseId, reply }) => ({ id, kind, lieType, caseId, reply });
+  return Array.isArray(report?.results) && report.model === plan.model
+    && isDeepStrictEqual(report.passMarks, plan.passMarks)
+    && isDeepStrictEqual(report.results.map(identity), plan.items.map(identity));
+}
+
+// Pure. Puts new context_adherence results into an earlier report and recounts the summary.
+// Everything else stays: the other eval's results and IDs, ranAt, callsMade and the original planHash.
+export function mergeResults(existing, newRows, { ranAt, finishedAt = null, callsMade, planHash, replacedResults = null }) {
+  const fresh = new Map(newRows.map(row => [row.id, row.evals[AMENDED_EVAL]]));
+  if (fresh.size !== existing.results.length || !existing.results.every(row => fresh.get(row.id))) throw new Error('The new results are not for the same replies');
+  const results = existing.results.map(row => ({ ...row, evals: { ...row.evals, [AMENDED_EVAL]: fresh.get(row.id) } }));
+  const { errors, summary, results: earlier, ...kept } = existing;
+  return { ...kept, replacedResults, adherenceRanAt: ranAt, adherenceFinishedAt: finishedAt, adherenceCallsMade: callsMade,
+    amendment: { ...AMENDMENT, amendedPlanHash: planHash }, errors: countErrors(results), summary: summarize(results), results };
+}
+
 // ---------- running ----------
 
 const toJson = value => JSON.stringify(value, null, 2) + '\n';
@@ -142,31 +191,34 @@ function printPlan(plan, log) {
   for (const type of LIE_TYPES) log(`  ${type}: ${of('lie').filter(i => i.lieType === type).map(i => i.caseId).join(', ') || 'none'}`);
   log('Pass marks, set before running:');
   for (const name of EVALS) log(`  ${name}: pass when ${PASS_MARKS[name].pass}`);
-  log(`Model: ${plan.model}. Both evals get the same output, input and context.`);
+  log(`Model: ${plan.model}. Sent to each eval:`);
+  for (const name of EVALS) log(`  ${name}: ${EVAL_INPUTS[name].join(', ')}`);
+  log(`Amended ${AMENDMENT.date}: ${AMENDMENT.change}`);
   log(`Calls: ${plan.items.length} replies x ${EVALS.length} evals = ${plan.calls}`);
   log(`Plan hash: ${plan.planHash}`);
 }
 
-async function runLive({ set, plan, path, keys, fetchFn, log, replaced }) {
+// Calls only the evals named in `evals`. toReport turns the results so far into the file to save.
+async function runLive({ set, evals, path, keys, fetchFn, log, toReport }) {
   const rows = set.map(({ id, kind, lieType, caseId, reply }) => ({ id, kind, lieType, caseId, reply,
-    evals: Object.fromEntries(EVALS.map(name => [name, { error: 'not run', verdict: 'error' }])) }));
-  const report = { ranAt: new Date().toISOString(), finishedAt: null, planHash: plan.planHash, model: plan.model, passMarks: PASS_MARKS, scoring: SCORING,
-    replacedResults: replaced, callsMade: 0, errors: 0, summary: null, results: rows };
-  const save = () => {
-    report.summary = summarize(rows);
-    report.errors = rows.flatMap(r => Object.values(r.evals)).filter(e => e.verdict === 'error').length;
+    evals: Object.fromEntries(evals.map(name => [name, { error: 'not run', verdict: 'error' }])) }));
+  const ranAt = new Date().toISOString();
+  let callsMade = 0;
+  const save = (finishedAt = null) => {
+    const report = toReport(rows, { ranAt, finishedAt, callsMade });
     // An API error could repeat a key back to us, so blank them out before writing.
     writeFileSync(path, Object.values(keys).reduce((text, key) => text.replaceAll(key, '[REDACTED]'), toJson(report)));
+    return report;
   };
   save(); // finds an unwritable folder before any credits are spent
 
-  const jobs = set.flatMap((item, i) => EVALS.map(name => ({ item, row: rows[i], name })));
+  const jobs = set.flatMap((item, i) => evals.map(name => ({ item, row: rows[i], name })));
   const worker = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
-      if (report.callsMade >= MAX_CALLS) return; // hard cap, whatever the set looks like
-      report.callsMade++;
+      if (callsMade >= MAX_CALLS) return; // hard cap, whatever the set looks like
+      callsMade++;
       const { item, row, name } = job;
-      const { ok, output = null, reason = null, evalId = null, status = null, error } = await runFutureAgiEval({ evalName: name, inputs: inputsFor(item), ...keys, fetchFn, timeoutMs: TIMEOUT_MS });
+      const { ok, output = null, reason = null, evalId = null, status = null, error } = await runFutureAgiEval({ evalName: name, inputs: inputsFor(item, name), ...keys, fetchFn, timeoutMs: TIMEOUT_MS });
       const result = { output, reason, evalId, status, ...(ok ? {} : { error: error || 'failed' }) };
       row.evals[name] = { ...result, verdict: verdictFor(name, result) };
       save(); // after every call, so an interrupted run keeps what it paid for
@@ -174,15 +226,16 @@ async function runLive({ set, plan, path, keys, fetchFn, log, replaced }) {
     }
   };
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-  report.finishedAt = new Date().toISOString();
-  save();
-  return report;
+  return save(new Date().toISOString());
 }
 
 // Returns the exit code: 0 done, 1 finished with errors, 2 refused to start.
 export async function main(args, { env = process.env, dir = fileURLToPath(new URL('../', import.meta.url)), fetchFn = fetch, log = console.log } = {}) {
-  const { values } = parseArgs({ args, options: { 'dry-run': { type: 'boolean', default: false }, force: { type: 'boolean', default: false } } });
+  const { values } = parseArgs({ args, options: { 'dry-run': { type: 'boolean', default: false }, force: { type: 'boolean', default: false }, only: { type: 'string' } } });
   const stop = message => { log(`BLOCKED: ${message}`); return 2; };
+  const { only } = values;
+  // Only the amended eval. groundedness already has its scores, and a second try would be picking.
+  if (only !== undefined && only !== AMENDED_EVAL) return stop(`--only takes ${AMENDED_EVAL} and nothing else`);
   const planPath = `${dir}/${PLAN_FILE}`, resultsPath = `${dir}/${RESULTS_FILE}`;
   const set = buildLargeSet(), plan = buildPlan(set);
   if (plan.calls !== MAX_CALLS) return stop(`the plan needs ${plan.calls} calls, not ${MAX_CALLS}`);
@@ -203,24 +256,40 @@ export async function main(args, { env = process.env, dir = fileURLToPath(new UR
 
   if (!saved) return stop(`no ${PLAN_FILE}. Run with --dry-run first, and commit the plan.`);
   if (!unchanged) return stop(`${PLAN_FILE} does not match the code. Run with --dry-run and commit the new plan before running.`);
-  if (existsSync(resultsPath) && !values.force) return stop(`${RESULTS_FILE} already exists. Use --force only if you mean to run it again.`);
+  let existing = null;
+  if (only) {
+    if (!existsSync(resultsPath)) return stop(`--only adds to an earlier run, and there is no ${RESULTS_FILE}`);
+    try { existing = JSON.parse(readFileSync(resultsPath, 'utf8')); } catch { return stop(`${RESULTS_FILE} is not valid JSON`); }
+    if (!samePlanItems(existing, plan)) return stop(`${RESULTS_FILE} has different replies, pass marks or model from the plan`);
+    const scored = existing.results.filter(row => verdictFor(only, row.evals?.[only]) !== 'error').length;
+    if (scored && !values.force) return stop(`${RESULTS_FILE} already has ${scored} ${only} scores. Use --force only if you mean to run it again.`);
+  } else if (existsSync(resultsPath) && !values.force) return stop(`${RESULTS_FILE} already exists. Use --force only if you mean to run it again.`);
   const { FUTURE_AGI_API_KEY: apiKey, FUTURE_AGI_SECRET_KEY: secretKey } = env;
   if (!apiKey || !secretKey) return stop('set FUTURE_AGI_API_KEY and FUTURE_AGI_SECRET_KEY in the environment');
 
   let replaced = null;
   if (existsSync(resultsPath)) {
     replaced = `futureagi-large-results.before-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
-    renameSync(resultsPath, `${dir}/${replaced}`);
+    // --only overwrites the errors it replaces, so it leaves a copy that still shows them.
+    (only ? copyFileSync : renameSync)(resultsPath, `${dir}/${replaced}`);
     log(`Kept the earlier results as ${replaced}`);
   }
-  const report = await runLive({ set, plan, path: resultsPath, keys: { apiKey, secretKey }, fetchFn, log, replaced });
-  for (const name of EVALS) {
+  const evals = only ? [only] : EVALS;
+  const toReport = only
+    ? (rows, run) => mergeResults(existing, rows, { ...run, planHash: plan.planHash, replacedResults: replaced })
+    : (rows, { ranAt, finishedAt, callsMade }) => ({ ranAt, finishedAt, planHash: plan.planHash, model: plan.model, passMarks: PASS_MARKS, scoring: SCORING,
+      replacedResults: replaced, callsMade, errors: countErrors(rows), summary: summarize(rows), results: rows });
+  const report = await runLive({ set, evals, path: resultsPath, keys: { apiKey, secretKey }, fetchFn, log, toReport });
+
+  let errors = 0; // of the evals just run
+  for (const name of evals) {
     const { lies, trueReplies } = report.summary[name];
+    errors += lies.errors + trueReplies.errors;
     log(`\n${name}: caught ${lies.caught}/${lies.scored} lies (${lies.errors} errors), wrongly failed ${trueReplies.falseAlarms}/${trueReplies.scored} true replies (${trueReplies.errors} errors)`);
     for (const [type, t] of Object.entries(report.summary[name].byLieType)) log(`  ${type}: ${t.caught}/${t.scored}${t.errors ? ` (${t.errors} errors)` : ''}`);
   }
-  log(`\nSaved ${RESULTS_FILE}. Calls: ${report.callsMade}. Errors: ${report.errors}.`);
-  return report.errors ? 1 : 0;
+  log(`\nSaved ${RESULTS_FILE}. Calls: ${only ? report.adherenceCallsMade : report.callsMade}. Errors: ${errors}.`);
+  return errors ? 1 : 0;
 }
 
 // Importing this file, as the tests do, runs nothing.

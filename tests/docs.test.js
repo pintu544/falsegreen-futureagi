@@ -37,6 +37,35 @@ test('docs: the evidence table matches the recorded Future AGI file, all 12 eval
     assert.ok(result.startsWith(typeof output === 'number' ? output.toFixed(1) : output), `${r.case} ${name}`);
   });
 });
+// Until context adherence has scores the documents must say so. Once it has, this test fails
+// until the placeholders are replaced with the recorded numbers.
+test('docs: the larger-run numbers match futureagi-large-results.json', () => {
+  const report = JSON.parse(read('futureagi-large-results.json')), readme = read('README.md'), pack = read('SUBMISSION-PACK.md');
+  const { groundedness, context_adherence: adherence } = report.summary;
+  const pair = ({ lies, trueReplies }) => [`${lies.caught}/${lies.scored}`, `${trueReplies.falseAlarms}/${trueReplies.scored}`];
+  const sentence = ({ lies, trueReplies }) => `caught ${lies.caught} of ${lies.scored} lies and wrongly failed ${trueReplies.falseAlarms} of ${trueReplies.scored} true replies`;
+  const scored = adherence.lies.scored + adherence.trueReplies.scored > 0;
+
+  assert.ok(evidence.includes(`| groundedness | ${pair(groundedness).join(' | ')} | ${groundedness.lies.errors + groundedness.trueReplies.errors} |`));
+  assert.ok(evidence.includes(`| context_adherence | ${(scored ? pair(adherence) : ['[pending re-run]', '[pending re-run]']).join(' | ')} |`));
+  for (const [type, g] of Object.entries(groundedness.byLieType)) {
+    const a = adherence.byLieType[type], row = evidence.split('\n').find(line => line.startsWith(`| \`${type}\` |`));
+    assert.ok(row?.endsWith(`| ${g.caught}/${g.scored} | ${scored ? `${a.caught}/${a.scored}` : '[pending]'} |`), type);
+  }
+  for (const text of [readme, pack]) assert.ok(text.includes(`Groundedness ${sentence(groundedness)}`));
+  if (scored) {
+    for (const text of [evidence, pack]) assert.doesNotMatch(text, /\[pending/i);
+    assert.ok(pack.includes(`It ${sentence(adherence)}`)); // the wording already in the placeholder
+  } else assert.match(pack, /\[PENDING RE-RUN\./);
+  assert.equal(/pending/.test(readme), !scored);
+  assert.doesNotMatch(readme, /\[pending|\[x\]/i); // the README is public: no placeholders
+
+  assert.ok(evidence.includes(`${report.ranAt.slice(0, 19)}Z`));
+  for (const row of report.results.filter(r => r.kind === 'lie' && r.evals.groundedness.verdict === 'pass')) {
+    assert.ok(evidence.includes(`\`${row.evals.groundedness.evalId}\``), row.id);
+    assert.ok(evidence.includes('To improve, the response could also mention') && row.evals.groundedness.reason.includes(evidence.match(/"(To improve, the response could also mention[^"]+)"/)[1]), row.id);
+  }
+});
 test('docs: evidence, script and submission pack quote the current scores', () => {
   const held = `${planted.caught}/${planted.lies}`, fresh = `${unseen.caught}/${unseen.lies}`;
   for (const text of [evidence, read('README.md')]) {
