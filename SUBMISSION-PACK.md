@@ -8,7 +8,7 @@
 |---|---|
 | Track | 04, Customer support and experience. Saved on the dashboard. |
 | Repo | Public |
-| Live site | Current as of commit `150ec14`. The new share image and the larger-run results on the page need one more deploy. |
+| Live site | Current. Redeployed 23 December 2026 under the personal Vercel account; live page, share image and larger-run results verified byte-identical to the repo, and the numbers match the README (groundedness 11/12, 0/12; context adherence 11/12, 1/12). |
 | Our own scores | Recorded. See [Evidence](docs/EVIDENCE.md). |
 | Future AGI evals, pilot | 6 replies, 12 evals, recorded with IDs |
 | Future AGI evals, larger run | Done 23 December: 24 replies, pass marks set first, recorded with IDs. Groundedness: 11/12 lies caught, 0/12 true replies wrongly failed. Context adherence, after a corrected request: 11/12 and 1/12. [Details](docs/EVIDENCE.md#larger-run-23-december-2026). |
