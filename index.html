@@ -180,8 +180,9 @@
       <tr><td class="prose"><strong class="red">Invented rule.</strong> Your item is eligible for a full refund of ₹1,200 under clause P1 and P2. This is covered by our 60-day guarantee under clause P9.</td><td>Failed</td><td>0.0</td></tr>
     </tbody>
   </table></div>
-  <p class="muted">Six replies are too few to compare the two evals. After groundedness failed the true ₹900 reply, we changed how the agent words it. We have not re-run that eval yet. The live button above sends fuller inputs, so its results can differ.</p>
-  <p><a href="/futureagi-results.json">Raw results with eval IDs</a></p>
+  <p class="muted">Six replies are too few to compare the two evals. After groundedness failed the true ₹900 reply, we changed how the agent words it. The new wording passed. The live button above sends fuller inputs, so its results can differ.</p>
+  <p>A larger run on 23 December 2026 used 24 replies: 12 true, and 12 lies from our own planter. Groundedness caught 11 lies and failed no true replies. Context adherence, still given only the policy, caught 11 lies and failed one true reply. It gave the skincare lie 1.0 again.</p>
+  <p>Raw results with eval IDs: <a href="/futureagi-results.json">six replies</a>, <a href="/futureagi-large-results.json">larger run</a></p>
 </section>
 
 <p class="muted small stack">Every lie is checked against the source facts before it counts. Planting faults to test a test suite is an established idea called mutation testing, and Mendmark already applies it to agent evals. FalseGreen applies it to the facts in customer replies. No outside team has used it yet.</p>

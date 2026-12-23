@@ -17,6 +17,8 @@ The numbers below are from `npm run score` on 22 December 2026. Run it again jus
 | 2:08 | Build a lie from a field | "Pick a fact, make it false, and see if the rules notice. If they miss it, save the miss." |
 | 2:20 | Title and link | "Your evals are green. Would they notice a lie?" |
 
+**Not spoken, for 1:50:** those lines describe the 22 December pilot of six replies. A larger run on 23 December used 24 replies. Groundedness caught 11 of 12 lies and failed 0 of 12 true replies. Context adherence caught 11 of 12 and failed 1 of 12, and gave the skincare lie full marks again. If a judge asks, see [Evidence](docs/EVIDENCE.md#larger-run-23-december-2026).
+
 If an outside team agrees in writing to be quoted, their result replaces the 2:08 section.
 
 For the live rounds, let the judge use "Change this fact" first. Offer free typing second, and say beforehand that it can miss.

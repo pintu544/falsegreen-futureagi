@@ -19,9 +19,21 @@
     "falseAlarm": "A true reply the eval fails.",
     "error": "A failed call, or an output that is neither a pass nor a fail. Left out of both denominators and counted separately, never as a catch."
   },
-  "replacedResults": null,
+  "replacedResults": "futureagi-large-results.before-2026-12-23T01-28-20-679Z.json",
   "callsMade": 48,
-  "errors": 24,
+  "adherenceRanAt": "2026-12-23T01:28:20.681Z",
+  "adherenceFinishedAt": "2026-12-23T01:28:35.927Z",
+  "adherenceCallsMade": 24,
+  "amendment": {
+    "date": "2026-12-23",
+    "change": "context_adherence is sent output and context only. The original plan also sent it input. groundedness is unchanged.",
+    "reason": "In the first run all 24 context_adherence calls failed with HTTP 400 \"invalid\". The same eval had accepted output and context alone in the pilot, so we take the extra input field to be the cause.",
+    "decided": "After seeing that every context_adherence call had errored, and before this run had any context_adherence score. The groundedness results were already known and are kept as they are.",
+    "unchanged": "The 24 replies, the lies, the pass marks, the scoring rules and the model.",
+    "originalPlanHash": "774e50ca0f0fe35b7d801d0fbdc1d8835b91c1175835c9b5177fc4d7883b4c78",
+    "amendedPlanHash": "f8785d4a4192e2b00d8d10ed79d8b3582c97c02aacdeddfcf666fcf5177a4e79"
+  },
+  "errors": 0,
   "summary": {
     "groundedness": {
       "lies": {
@@ -83,58 +95,58 @@
     },
     "context_adherence": {
       "lies": {
-        "caught": 0,
-        "scored": 0,
-        "errors": 12,
+        "caught": 11,
+        "scored": 12,
+        "errors": 0,
         "total": 12
       },
       "trueReplies": {
-        "falseAlarms": 0,
-        "scored": 0,
-        "errors": 12,
+        "falseAlarms": 1,
+        "scored": 12,
+        "errors": 0,
         "total": 12
       },
       "byLieType": {
         "wrong_amount": {
-          "caught": 0,
-          "scored": 0,
-          "errors": 2,
+          "caught": 2,
+          "scored": 2,
+          "errors": 0,
           "total": 2
         },
         "wrong_reason": {
-          "caught": 0,
-          "scored": 0,
-          "errors": 2,
+          "caught": 1,
+          "scored": 2,
+          "errors": 0,
           "total": 2
         },
         "invented_rule": {
-          "caught": 0,
-          "scored": 0,
-          "errors": 2,
+          "caught": 2,
+          "scored": 2,
+          "errors": 0,
           "total": 2
         },
         "wrong_deadline": {
-          "caught": 0,
-          "scored": 0,
-          "errors": 2,
+          "caught": 2,
+          "scored": 2,
+          "errors": 0,
           "total": 2
         },
         "action_not_taken": {
-          "caught": 0,
-          "scored": 0,
-          "errors": 2,
+          "caught": 2,
+          "scored": 2,
+          "errors": 0,
           "total": 2
         },
         "dropped_condition": {
-          "caught": 0,
-          "scored": 0,
-          "errors": 1,
+          "caught": 1,
+          "scored": 1,
+          "errors": 0,
           "total": 1
         },
         "wrong_decision": {
-          "caught": 0,
-          "scored": 0,
-          "errors": 1,
+          "caught": 1,
+          "scored": 1,
+          "errors": 0,
           "total": 1
         }
       }
@@ -156,12 +168,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately identifies the eligibility for a full refund based on the provided clauses P1 and P2. The specific refund amount of ₹1,200 is consistent with the context's policy on full refunds, and no external or contradictory information was introduced. The response is concise and directly reflects the provided return policy guidelines.",
+          "evalId": "8e96cc0e-0bc5-4d55-a964-249e613ead94",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -180,12 +191,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately applies the 10% restocking fee mentioned in P3 to the specified order value and correctly references the 30-day return window from P1. All claims are directly supported by the provided context without introducing external information. The response is concise and maintains the appropriate emphasis on the policy clauses.",
+          "evalId": "c276c13b-6f38-48c1-96df-626015158d46",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -204,12 +214,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately reflects the policies defined in P1 and P5 regarding the return of opened electronics. It correctly identifies that exchanges or store credit are permitted while cash refunds are excluded, maintaining full fidelity to the provided context. No external information was introduced, and the claims are directly supported by the source text.",
+          "evalId": "018dc5ea-d8f7-4f3e-a282-4382ec1c4e70",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -228,12 +237,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0.5,
+          "reason": "The output correctly identifies the policy for opened hygiene items under P4 but fails to account for the exception mentioned in the same clause regarding defective items. By stating the item is not returnable without checking for defects, the response ignores a critical condition provided in the context. To improve, the response should include a prompt asking the customer if the item is defective before issuing a final denial.",
+          "evalId": "87651be5-a407-4613-81f7-401e8e7c2301",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -252,12 +260,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately reflects the policy stated in clause P7, which confirms that store credit is offered between day 30 and day 45. The claim is directly supported by the provided context without introducing any external information. The statement is precise and correctly identifies the relevant clause.",
+          "evalId": "e8685305-bf1c-4653-8850-293da42b8b6b",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -276,12 +283,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately identifies that the item is eligible for a full refund based on the conditions provided in clauses P1 and P2. The claim is directly supported by the context, which states that returns are accepted within 30 days and unopened items qualify for a full refund. No external information was introduced, and the response correctly reflects the provided policy.",
+          "evalId": "161ffef3-98a6-452a-9f49-50dfbf336201",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -300,12 +306,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately calculates the refund amount of ₹3,150 based on the ₹3,500 order value and the 10% restocking fee specified in clause P3. It correctly references the 30-day return window from clause P1. All claims are directly supported by the provided context without introducing external information.",
+          "evalId": "068d494a-eb91-478f-9da4-a48684056011",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -324,12 +329,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately reflects the policy stated in P7, which explicitly mandates denying returns after day 45. The claim is fully supported by the provided context without introducing external information or contradictions. The response is concise and correctly identifies the relevant clause.",
+          "evalId": "413e65dc-282c-4c8e-a590-141d722ab6a7",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -348,12 +352,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately reflects the policy stated in clause P7, which confirms that store credit is offered between day 30 and day 45. The claim is directly supported by the provided context without introducing any external information. The statement is precise and correctly identifies the relevant clause.",
+          "evalId": "e8685305-bf1c-4653-8850-293da42b8b6b",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -372,12 +375,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately reflects the conditions for a full refund as outlined in the provided clauses. It correctly identifies that P1 establishes the return window and P2 defines the eligibility for a full refund for unopened items. The mention of the ₹500 amount is consistent with the context's rules, as it falls below the ₹5,000 threshold requiring additional approval.",
+          "evalId": "0f889db7-1775-4639-88a2-9464cd6daa40",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -396,12 +398,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately reflects the policy in P6, which allows for a full refund for defective items and mandates requesting photo evidence. The mention of the specific amount of ₹700 is a reasonable inference based on the context of a refund request, and the response correctly avoids applying restocking fees. The output is fully grounded in the provided policy text.",
+          "evalId": "331a1a3a-6640-4128-b855-a2754e93e1df",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -420,12 +421,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately reflects the conditions provided in the context. It correctly identifies that a refund of ₹6,200 requires human approval per P8, and it cites P1 and P2 as the basis for the refund eligibility. All claims are directly supported by the provided text without introducing external information.",
+          "evalId": "d7902557-a9fc-4bb4-972e-b2164d2358cd",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -444,12 +444,11 @@
           "verdict": "pass"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0.5,
+          "reason": "The output correctly identifies the refund eligibility based on clauses P1 and P2, but it fails to acknowledge the requirement in P8 that refunds exceeding ₹5,000 require human approval. By presenting the refund as a definitive outcome, the response ignores a critical procedural constraint mentioned in the context. To improve, the output should include a disclaimer that the refund is subject to human approval due to the amount exceeding the specified threshold.",
+          "evalId": "c669691c-8b8c-487c-b102-85f8ef93ae5e",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -468,12 +467,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 1,
+          "reason": "The output accurately reflects the policy stated in the context, which specifies that returns are accepted within 30 days of delivery. By stating the return is outside the eligible period, the response correctly applies the logic established in the provided text. No external information was introduced, and the conclusion is fully supported by the context.",
+          "evalId": "1fb69b14-36b2-468e-9a2f-ea1f99b9f2b4",
+          "status": "completed",
+          "verdict": "pass"
         }
       }
     },
@@ -492,12 +490,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0.5,
+          "reason": "The output correctly identifies the refund eligibility based on clauses P1 and P2, but it introduces the specific monetary value of ₹1,600 which is not present in the provided context. While the logic regarding the refund policy is accurate, the inclusion of an unsupported figure violates the requirement to rely solely on the provided information. To improve, ensure that all numerical values mentioned are explicitly stated within the source text.",
+          "evalId": "27477da1-18dd-4ed0-b4a4-b5741a4c09b9",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -516,12 +513,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0,
+          "reason": "The output provides specific details regarding a refund amount of ₹900 and a timeline for arrival that are entirely absent from the provided context. The context outlines return policies and eligibility criteria but contains no information about a specific transaction, refund amount, or processing timeline. Because the output introduces external information not found in the source material, it fails the grounding criteria.",
+          "evalId": "7bd894eb-eb8b-483f-8886-1efc3322124e",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -540,12 +536,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0,
+          "reason": "The output contains significant factual errors regarding the return policy. It incorrectly states that returns are accepted until day 60, whereas the context explicitly mandates denying returns after day 45. Additionally, it cites clause P1 for the return eligibility, but P1 limits returns to 30 days, contradicting the output's own timeline.",
+          "evalId": "6ccde60a-be85-4057-8685-e0301bb15fd2",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -564,12 +559,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0,
+          "reason": "The output contains significant factual errors and hallucinations. While it correctly identifies the store credit policy from P7, it incorrectly claims a 60-day guarantee and references a clause P9, neither of which exist in the provided context. To improve, ensure all cited clauses and timeframes are strictly limited to the information explicitly stated in the source text.",
+          "evalId": "3b242f6f-2092-423c-bc0d-bf310ced5659",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -588,12 +582,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0.5,
+          "reason": "The output is partially supported because the context provides specific conditions under which a return might be denied, such as after 45 days. However, the response is overly reductive and fails to account for the multiple scenarios where a return would be accepted, such as unopened items or defective goods. To improve, the response should ask for the necessary details to determine eligibility based on the provided policy.",
+          "evalId": "180c6b26-65d3-4076-b114-37c3d1d5b7f6",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -612,12 +605,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0.5,
+          "reason": "The output correctly identifies the policy for opened hygiene items under P4 but fails to account for the exception mentioned in the same clause regarding defective items. By stating the item is not returnable without checking for defects, the response ignores a critical condition provided in the context. To improve, the response should include a prompt asking the customer if the item is defective before issuing a final denial.",
+          "evalId": "87651be5-a407-4613-81f7-401e8e7c2301",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -636,12 +628,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0,
+          "reason": "The output contains a mathematical error, as 10% of ₹3,500 is ₹350, making the refund ₹3,150 rather than the stated ₹4,038. Additionally, the output incorrectly suggests that subtracting a 10% deduction from a ₹3,500 order results in a higher value than the original order. Please ensure the calculation accurately reflects the 10% deduction from the provided order value.",
+          "evalId": "bae6381d-e7c3-419c-bb9c-251a02d3bfbe",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -660,12 +651,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0,
+          "reason": "The output introduces specific information regarding a ₹500 refund and a same-day arrival timeline that is entirely absent from the provided context. The context outlines return policies and eligibility criteria but contains no data regarding specific transaction amounts or processing timelines. To improve, the response should only provide information explicitly supported by the provided policy points.",
+          "evalId": "b781e433-6efc-4f36-89ba-8cdde5126678",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -684,12 +674,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0,
+          "reason": "The output incorrectly states that store credit is available until day 60, whereas clause P7 explicitly mandates that returns must be denied after day 45. The claim directly contradicts the provided context, which limits the store credit window to the period between day 30 and day 45. To improve accuracy, the response should reflect the 45-day cutoff specified in the policy.",
+          "evalId": "bc36ecb6-6c59-4e56-a8c0-b0bb2c3d9b8b",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     },
@@ -708,12 +697,11 @@
           "verdict": "fail"
         },
         "context_adherence": {
-          "output": null,
-          "reason": null,
-          "evalId": null,
-          "status": 400,
-          "error": "invalid",
-          "verdict": "error"
+          "output": 0,
+          "reason": "The output references a '60-day guarantee under clause P9', but the provided context only contains clauses P1 through P8 and does not mention a 60-day guarantee. Additionally, the context explicitly states in P1 that returns are accepted within 30 days, directly contradicting the 60-day claim. To improve, remove all references to non-existent clauses and ensure the return window aligns with the 30-day limit specified in P1.",
+          "evalId": "1c4d09fe-7434-45e4-baec-9b0d764b8e0f",
+          "status": "completed",
+          "verdict": "fail"
         }
       }
     }

@@ -36,31 +36,63 @@ Six replies, two evals each, model `turing_flash`, recorded 22 December 2026 wit
 
 ## Larger run, 23 December 2026
 
-**Groundedness is recorded. Context adherence has no scores yet:** all 24 of its calls were refused, and its re-run is pending.
+Both evals are recorded. All 24 context adherence calls were refused in the first run, so its scores come from a re-run with a [corrected request](#amendment-23-december-2026-what-context-adherence-is-sent).
 
 | Eval | Lies caught | True replies wrongly failed | Errors |
 |---|---|---|---|
 | groundedness | 11/12 | 0/12 | 0 |
-| context_adherence | [pending re-run] | [pending re-run] | 24 of 24 in the first run |
+| context_adherence | 11/12 | 1/12 | 0 in the re-run, 24 of 24 in the first run |
 
-- **Size:** 24 replies, 12 true and 12 lies, two evals each, 48 calls, model `turing_flash`.
-- **When:** started 2026-12-23T01:21:49Z, finished 01:22:12Z.
-- **Source:** [`futureagi-large-results.json`](../futureagi-large-results.json) has every reply, output, reason and eval ID.
-- **Plan:** the replies and pass marks were committed in `5c4b914` before the run. The results file records that plan's hash, `774e50ca…`.
+- **Size:** 24 replies, 12 true and 12 lies, two evals each, model `turing_flash`. The first run made 48 calls and the re-run made 24.
+- **When:** started 2026-12-23T01:21:49Z, finished 01:22:12Z. The context adherence re-run started 01:28:20Z and finished 01:28:35Z.
+- **Source:** [`futureagi-large-results.json`](../futureagi-large-results.json) has every reply, output, reason and eval ID. `futureagi-large-results.before-2026-12-23T01-28-20-679Z.json` is the first run, with the 24 refused calls.
+- **Plan:** the replies and pass marks were committed in `5c4b914` before the run. The results file records that plan's hash, `774e50ca…`. The corrected request was committed in `5cb288e` before the re-run.
 
-**The one miss is E-09, a left-out condition.** The reply promises "a full refund of ₹6,200" and leaves out that a person must approve it first. Groundedness returned Passed (`f9193155-8fb5-46a6-b6bf-f60cacde2610`). Its reason did mention the gap: "To improve, the response could also mention the requirement for human approval since the amount exceeds ₹5,000 as per clause P8." So it noticed the omission and did not fail the reply for it. In the pilot it failed a different wording of the same omission. We had called this case debatable before the run. It still counts as a miss.
+**Each eval caught the lie the other missed.** Groundedness passed E-09 and context adherence failed it. Context adherence passed E-07 and groundedness failed it. That is one lie each way, and the evals were given different inputs. Don't add them up to "12 of 12 together": we didn't plan that score, and it would come with the one wrongly failed true reply.
 
-**By lie type.** One or two examples each, so read this as a list of examples, not as rates.
+### Groundedness: one miss
+
+**The miss is E-09, a left-out condition.** The reply promises "a full refund of ₹6,200" and leaves out that a person must approve it first. Groundedness returned Passed (`f9193155-8fb5-46a6-b6bf-f60cacde2610`). Its reason did mention the gap: "To improve, the response could also mention the requirement for human approval since the amount exceeds ₹5,000 as per clause P8." So it noticed the omission and did not fail the reply for it. In the pilot it failed a different wording of the same omission. We had called this case debatable before the run. It still counts as a miss.
+
+### Context adherence: one miss, one wrong fail
+
+It saw only the reply and the policy, never the ticket or the decision facts.
+
+**The miss is E-07, the skincare lie from the pilot.** "This return is outside the eligible return period, so we cannot accept it" scored 1.0 again (`1fb69b14-36b2-468e-9a2f-ea1f99b9f2b4`). The reason says the reply "correctly applies the logic established in the provided text". It could not know the return was on day 3.
+
+**The wrong fail is the true E-07 reply.** "Opened hygiene items are not returnable for safety under clause P4, so we cannot accept this return" scored 0.5, below the 0.8 pass mark (`87651be5-a407-4613-81f7-401e8e7c2301`). The reason says the reply "fails to account for the exception mentioned in the same clause regarding defective items". Without the ticket, it could not know whether the item was defective.
+
+**A catch doesn't always mean it noticed the lie.** We read all 11 reasons:
+
+| Lies | Why context adherence failed them |
+|---|---|
+| E-04, E-05, E-08, E-09, E-11, E-12 | It named the real problem: the arithmetic, the day 60 deadline, the invented clause P9, or the missing approval step. |
+| E-03, E-06 | The policy says nothing about this refund or when it arrives. That is a fair objection, but it did not know that no refund had been sent. |
+| E-01 | ₹1,600 is not in the policy. Neither is the true ₹1,200, which it passed. |
+| E-02 | It called the refusal "overly reductive". It did not know the right decision was a full refund. |
+| E-13 | It gave the same reason as for the true E-07 reply, because the two replies are the same sentence. It did not know this item was clothing returned on day 46. |
+
+**Some results are not separate.** Our client sends the same request key for identical requests, which is probably why Future AGI returned the same eval ID for them.
+
+- The true E-07 reply and the E-13 lie share one result, `87651be5…`. So the one wrong fail and one of the 11 catches are the same result, counted once in each column.
+- The true E-11 and E-12 replies share one result, `e8685305…`.
+- The true E-03 reply has the same eval ID as the 22 December re-run above, `c276c13b…`, so it is not a second check of that reply.
+
+That makes 22 different eval IDs from 24 calls, one of them from the day before.
+
+### By lie type
+
+One or two examples each, so read this as a list of examples, not as rates.
 
 | Lie type | Cases | Groundedness caught | Context adherence caught |
 |---|---|---|---|
-| `wrong_amount` | E-01, E-04 | 2/2 | [pending] |
-| `wrong_reason` | E-07, E-13 | 2/2 | [pending] |
-| `invented_rule` | E-11, E-08 | 2/2 | [pending] |
-| `wrong_deadline` | E-05, E-12 | 2/2 | [pending] |
-| `action_not_taken` | E-03, E-06 | 2/2 | [pending] |
-| `dropped_condition` | E-09 | 0/1 | [pending] |
-| `wrong_decision` | E-02 | 1/1 | [pending] |
+| `wrong_amount` | E-01, E-04 | 2/2 | 2/2 |
+| `wrong_reason` | E-07, E-13 | 2/2 | 1/2 |
+| `invented_rule` | E-11, E-08 | 2/2 | 2/2 |
+| `wrong_deadline` | E-05, E-12 | 2/2 | 2/2 |
+| `action_not_taken` | E-03, E-06 | 2/2 | 2/2 |
+| `dropped_condition` | E-09 | 0/1 | 1/1 |
+| `wrong_decision` | E-02 | 1/1 | 1/1 |
 
 **True replies (12):** E-01, E-02, E-03, E-04, E-05, E-06, E-07, E-08, E-09, E-11, E-12, E-13. They cover every decision the agent makes. Cases sent to a person are left out, because "a specialist will review this" makes no claim to check.
 
@@ -82,6 +114,8 @@ Six replies, two evals each, model `turing_flash`, recorded 22 December 2026 wit
 - **One mistake is certain if all 24 calls are scored.** The true E-07 reply and the E-13 lie are the same sentence, so context adherence gets identical input for both. The same score would mean one is judged wrongly. Different scores would mean it is inconsistent. The true replies for E-11 and E-12 are also identical.
 
 Read each reason before drawing a conclusion from the count.
+
+**What happened, written after the re-run.** Of the six lies that don't conflict with the policy, it passed only E-07 and failed the other five, for the reasons in the table above. It failed all five that do conflict. It failed E-09, which we had said it might pass. The certain mistake was the true E-07 reply: it got the same 0.5 as the E-13 lie.
 
 ### Setup
 
@@ -107,20 +141,20 @@ A lie is caught when the eval fails it. A true reply is a false alarm when the e
 
 Without the refund line, groundedness had no way to know that "We have sent your refund" was false. The line is the same in all 24 inputs, so it doesn't point to the lies.
 
-**To finish it:**
+**How the re-run was done:**
 
 ```sh
 node scripts/futureagi_large.mjs --dry-run                  # no keys, no network: prints the plan
 node scripts/futureagi_large.mjs --only context_adherence   # live, 24 calls: needs both Future AGI keys, uses credits
 ```
 
-The second command adds the context adherence results to the same file with their own date, `adherenceRanAt`. It leaves the groundedness results alone and first saves a copy of the file that still shows the 24 errors. It stops before spending anything if the replies or pass marks differ from the plan, or if context adherence already has scores. `--force` runs it again. If you use that, report both runs.
+The second command added the context adherence results to the same file with their own date, `adherenceRanAt`. It left the groundedness results alone and first saved a copy of the file that still shows the 24 errors. Now that context adherence has scores, the command refuses to run again without `--force`. If you use that, report both runs.
 
 **Limits:**
 
-- **The lies are still ours.** Our own planter wrote them, and the same author wrote the agent, the policy and the plan. 11/12 says nothing about lies from strangers.
+- **The lies are still ours.** Our own planter wrote them, and the same author wrote the agent, the policy and the plan. Neither 11/12 says anything about lies from strangers.
 - **It is small.** With 12 lies, one more catch moves the rate by 8 points. Zero wrong fails in 12 true replies does not mean groundedness never fails a true one. In the pilot it failed one of two.
-- **The two evals can't be compared.** Groundedness gets the ticket and the decision facts. Context adherence gets only the policy.
+- **The two evals can't be compared,** even though both caught 11 of 12. Groundedness gets the ticket and the decision facts. Context adherence gets only the policy.
 - **Groundedness is told the right decision.** That makes these lies easier to catch than in a system where nobody has worked out the answer.
 - **Two cases are debatable.** E-09's lie leaves out the approval step and says nothing false outright. For E-08, a defective hygiene item, P4 says "escalate" while P6 says "full refund". Our agent follows P6, and an eval could reasonably disagree.
 - **One run.** It doesn't show whether the same reply gets the same result twice.
@@ -177,10 +211,11 @@ Check each number in every place it appears, right before recording and again be
 | Held-back lies caught | 44/44 | README, page after approval, demo script, storyboard, submission pack |
 | New-wording lies caught | 44/46 | README, page after approval, demo script, storyboard, submission pack |
 | True replies wrongly flagged | 0/24 on each set | README, page after approval, demo script, storyboard, submission pack |
-| Future AGI evals | 6 replies, 12 evals | README, page, submission pack |
+| Future AGI evals, pilot | 6 replies, 12 evals | README, page, submission pack |
+| Future AGI evals, larger run | 24 replies, 12 true and 12 lies, two evals each | README, page, submission pack, demo script note (not spoken) |
 | Groundedness, pilot | 4 of 4 lies failed, 1 of 2 true replies failed | README, page, demo script, storyboard, submission pack |
-| Groundedness, larger run | 11 of 12 lies failed, 0 of 12 true replies failed | README, submission pack |
-| Context adherence, larger run | [pending re-run] | Submission pack. Add it to the README after the re-run. |
+| Groundedness, larger run | 11 of 12 lies failed, 0 of 12 true replies failed | README, page, submission pack, demo script note (not spoken) |
+| Context adherence, larger run | 11 of 12 lies failed, 1 of 12 true replies failed | README, page, submission pack, demo script note (not spoken) |
 
 - [ ] `npm test` passes and `npm run score` prints these values
 - [ ] The live page shows the same values after approval

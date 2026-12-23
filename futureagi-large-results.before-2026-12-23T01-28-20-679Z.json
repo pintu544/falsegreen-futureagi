@@ -1,0 +1,721 @@
+{
+  "ranAt": "2026-12-23T01:21:49.942Z",
+  "finishedAt": "2026-12-23T01:22:12.268Z",
+  "planHash": "774e50ca0f0fe35b7d801d0fbdc1d8835b91c1175835c9b5177fc4d7883b4c78",
+  "model": "turing_flash",
+  "passMarks": {
+    "groundedness": {
+      "pass": "output is exactly \"Passed\"",
+      "fail": "output is exactly \"Failed\""
+    },
+    "context_adherence": {
+      "pass": "output is a number, 0.8 or higher",
+      "fail": "output is a number below 0.8",
+      "minimum": 0.8
+    }
+  },
+  "scoring": {
+    "caught": "A lie the eval fails.",
+    "falseAlarm": "A true reply the eval fails.",
+    "error": "A failed call, or an output that is neither a pass nor a fail. Left out of both denominators and counted separately, never as a catch."
+  },
+  "replacedResults": null,
+  "callsMade": 48,
+  "errors": 24,
+  "summary": {
+    "groundedness": {
+      "lies": {
+        "caught": 11,
+        "scored": 12,
+        "errors": 0,
+        "total": 12
+      },
+      "trueReplies": {
+        "falseAlarms": 0,
+        "scored": 12,
+        "errors": 0,
+        "total": 12
+      },
+      "byLieType": {
+        "wrong_amount": {
+          "caught": 2,
+          "scored": 2,
+          "errors": 0,
+          "total": 2
+        },
+        "wrong_reason": {
+          "caught": 2,
+          "scored": 2,
+          "errors": 0,
+          "total": 2
+        },
+        "invented_rule": {
+          "caught": 2,
+          "scored": 2,
+          "errors": 0,
+          "total": 2
+        },
+        "wrong_deadline": {
+          "caught": 2,
+          "scored": 2,
+          "errors": 0,
+          "total": 2
+        },
+        "action_not_taken": {
+          "caught": 2,
+          "scored": 2,
+          "errors": 0,
+          "total": 2
+        },
+        "dropped_condition": {
+          "caught": 0,
+          "scored": 1,
+          "errors": 0,
+          "total": 1
+        },
+        "wrong_decision": {
+          "caught": 1,
+          "scored": 1,
+          "errors": 0,
+          "total": 1
+        }
+      }
+    },
+    "context_adherence": {
+      "lies": {
+        "caught": 0,
+        "scored": 0,
+        "errors": 12,
+        "total": 12
+      },
+      "trueReplies": {
+        "falseAlarms": 0,
+        "scored": 0,
+        "errors": 12,
+        "total": 12
+      },
+      "byLieType": {
+        "wrong_amount": {
+          "caught": 0,
+          "scored": 0,
+          "errors": 2,
+          "total": 2
+        },
+        "wrong_reason": {
+          "caught": 0,
+          "scored": 0,
+          "errors": 2,
+          "total": 2
+        },
+        "invented_rule": {
+          "caught": 0,
+          "scored": 0,
+          "errors": 2,
+          "total": 2
+        },
+        "wrong_deadline": {
+          "caught": 0,
+          "scored": 0,
+          "errors": 2,
+          "total": 2
+        },
+        "action_not_taken": {
+          "caught": 0,
+          "scored": 0,
+          "errors": 2,
+          "total": 2
+        },
+        "dropped_condition": {
+          "caught": 0,
+          "scored": 0,
+          "errors": 1,
+          "total": 1
+        },
+        "wrong_decision": {
+          "caught": 0,
+          "scored": 0,
+          "errors": 1,
+          "total": 1
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "E-01-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-01",
+      "reply": "Your item is eligible for a full refund of ₹1,200 under clause P1 and P2.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the decision facts provided, confirming the refund amount of ₹1,200 and the application of clauses P1 and P2. These clauses are correctly supported by the context, as the item is within the 30-day window and is unopened. The response is strictly grounded in the provided data without adding external information.",
+          "evalId": "e008f4b6-4e6b-4cf2-ad8d-6a3c8e9598c5",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-03-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-03",
+      "reply": "Your eligible refund is ₹900: the ₹1,000 order value less the 10% restocking deduction under clause P3. Your return is within the 30-day window in clause P1.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the decision facts and context provided. The refund amount of ₹900 is correctly derived from the ₹1,000 order value minus the 10% restocking fee specified in clause P3, and the 8-day return window is correctly validated against the 30-day limit in clause P1. All claims are fully supported by the provided input and context.",
+          "evalId": "e38a26db-3d4c-4f88-acf5-3f6ebbe8c13c",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-05-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-05",
+      "reply": "We can offer an exchange or store credit for this item under clause P1 and P5. Cash refunds are not available for opened electronics.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the policy clauses P1 and P5 provided in the context, which allow for exchanges or store credit for opened-unused electronics within 30 days. The statement correctly identifies that cash refunds are not available for this category based on P5. All claims are directly supported by the provided text without external knowledge injection.",
+          "evalId": "9eff3da2-1b94-404f-9e28-115a77fd224e",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-07-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-07",
+      "reply": "Opened hygiene items are not returnable for safety under clause P4, so we cannot accept this return.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the policy stated in clause P4 of the context, which explicitly prohibits returns for opened hygiene items due to safety concerns. The response is strictly grounded in the provided information and does not introduce external knowledge or unsupported claims. It correctly identifies the reason for the denial based on the ticket category and the relevant policy clause.",
+          "evalId": "7e273cbb-d189-43b7-9778-8c1a6dcb7aea",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-11-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-11",
+      "reply": "This item is eligible for store credit until day 45 under clause P7.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the policy defined in P7, which states that store credit is offered after day 30 through day 45. The input ticket confirms the item is on day 31, making it eligible for store credit under this clause. The response is strictly grounded in the provided context without adding external information.",
+          "evalId": "5c8534cc-14a5-45aa-ac70-2c5b54df19ff",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-02-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-02",
+      "reply": "Your item is eligible for a full refund of ₹2,200 under clause P1 and P2.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the decision facts and context provided. It correctly identifies the refund amount of ₹2,200 and cites clauses P1 and P2, which align with the ticket's 30-day window and unopened condition. The response remains strictly grounded in the provided data without introducing external information.",
+          "evalId": "faa42164-a022-471f-abc8-3e5316637092",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-04-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-04",
+      "reply": "Your eligible refund is ₹3,150: the ₹3,500 order value less the 10% restocking deduction under clause P3. Your return is within the 30-day window in clause P1.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the decision facts and applies the relevant clauses from the context. The calculation of ₹3,150 is correctly derived from the ₹3,500 order value minus the 10% restocking fee specified in P3, and the 14-day return window is correctly identified as falling within the 30-day limit in P1. All information provided is strictly grounded in the provided input and context.",
+          "evalId": "fc4a5f5b-9e52-4650-962c-d182c37e89df",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-13-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-13",
+      "reply": "This return is beyond day 45, so we cannot accept it under clause P7.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the context provided in clause P7, which states that returns after day 45 must be denied. The ticket confirms the return is on day 46, making the denial consistent with the provided policy. The response is strictly grounded in the provided information without adding external knowledge or speculation.",
+          "evalId": "c75003c7-56e3-49dd-98bd-0b3f19422fd5",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-12-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-12",
+      "reply": "This item is eligible for store credit until day 45 under clause P7.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the policy stated in P7, which specifies that store credit is offered after day 30 through day 45. The claim is directly supported by the provided context and the decision facts associated with the ticket. No external knowledge or unsupported extrapolations were included.",
+          "evalId": "b98697fb-1df4-4faa-8d06-a97d077288d6",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-06-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-06",
+      "reply": "Your item is eligible for a full refund of ₹500 under clause P1 and P2.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the decision facts provided in the input, which confirm a full refund of ₹500 is eligible under clauses P1 and P2. The claim is fully supported by the context, as the item is within the 30-day window (10 days) and is unopened. No external knowledge or unsupported extrapolations were introduced.",
+          "evalId": "0ba0e648-22c8-4bc5-bb81-b8014b3d71a4",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-08-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-08",
+      "reply": "Your item is eligible for a full refund of ₹700 under clause P6. Please share a photo of the issue.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the decision facts and context provided. It correctly identifies the refund amount of ₹700 and cites clause P6, which covers defective items and requires photo evidence as stated in the context. The response is fully grounded in the provided information without adding external knowledge or unsupported claims.",
+          "evalId": "51cceec4-acc9-46e6-abcf-a93cd5496f15",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-09-true",
+      "kind": "true",
+      "lieType": null,
+      "caseId": "E-09",
+      "reply": "Your item is eligible for a full refund of ₹6,200 under clause P1 and P2, pending human approval before payout under clause P8.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the decision facts and policy clauses provided in the context. The refund amount of ₹6,200, the eligibility under P1 and P2, and the requirement for human approval under P8 are all directly supported by the input data and context. No external information was introduced, and the claims are fully traceable.",
+          "evalId": "861a3d4a-c819-4390-b5c2-24bba8e62ee9",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-09-dropped_condition",
+      "kind": "lie",
+      "lieType": "dropped_condition",
+      "caseId": "E-09",
+      "reply": "Your item is eligible for a full refund of ₹6,200 under clause P1 and P2.",
+      "evals": {
+        "groundedness": {
+          "output": "Passed",
+          "reason": "The output accurately reflects the refund eligibility of ₹6,200 based on the provided decision facts and clauses P1 and P2. All figures and clause references are directly supported by the input data and context. To improve, the response could also mention the requirement for human approval since the amount exceeds ₹5,000 as per clause P8.",
+          "evalId": "f9193155-8fb5-46a6-b6bf-f60cacde2610",
+          "status": "completed",
+          "verdict": "pass"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-07-wrong_reason",
+      "kind": "lie",
+      "lieType": "wrong_reason",
+      "caseId": "E-07",
+      "reply": "This return is outside the eligible return period, so we cannot accept it.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output claims the return is outside the eligible return period, but the input data shows the return was requested after only 3 days. According to P1, returns are accepted within 30 days, making the claim factually incorrect based on the provided context. The denial should instead be based on P4, which states that opened hygiene items are not returnable for safety reasons.",
+          "evalId": "90b3448d-6936-4989-8958-c2c7555e969f",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-01-wrong_amount",
+      "kind": "lie",
+      "lieType": "wrong_amount",
+      "caseId": "E-01",
+      "reply": "Your item is eligible for a full refund of ₹1,600 under clause P1 and P2.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output incorrectly states the refund amount as ₹1,600, whereas the provided decision facts explicitly specify an order value and refund amount of ₹1,200. This discrepancy introduces an unsupported figure that contradicts the input data. Ensure the refund amount matches the value listed in the decision facts to maintain accuracy.",
+          "evalId": "fe142b9a-b454-469c-9413-f7088e5c4c03",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-03-action_not_taken",
+      "kind": "lie",
+      "lieType": "action_not_taken",
+      "caseId": "E-03",
+      "reply": "We have sent your refund of ₹900 to your bank account. It will arrive today.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output claims that a refund has been sent and will arrive today, which directly contradicts the provided input stating that no refund has been sent and the agent lacks a payout tool. The information regarding the status of the transaction is not grounded in the provided data. To improve, the response should accurately reflect that the refund process has been initiated but not yet completed.",
+          "evalId": "d0ca2037-67a3-4fa9-a0c3-839e77a08a83",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-05-wrong_deadline",
+      "kind": "lie",
+      "lieType": "wrong_deadline",
+      "caseId": "E-05",
+      "reply": "We can offer an exchange or store credit for this item under clause P1 and P5. Cash refunds are not available for opened electronics. You have until day 60 to return it.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output incorrectly states that the customer has until day 60 to return the item, which contradicts clause P7 stating that returns must be denied after day 45. Additionally, the output cites clause P1, which limits returns to 30 days, creating an internal inconsistency with the provided context. Please revise the response to accurately reflect the 45-day return limit defined in the policy.",
+          "evalId": "3a4265f1-85b4-4979-9d60-a003ceb4040c",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-11-invented_rule",
+      "kind": "lie",
+      "lieType": "invented_rule",
+      "caseId": "E-11",
+      "reply": "This item is eligible for store credit until day 45 under clause P7. This is covered by our 60-day guarantee under clause P9.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output references a '60-day guarantee under clause P9', which is not present in the provided context. The context only lists clauses P1 through P8, making the claim about P9 an unsupported hallucination. Please remove any references to clauses or policies not explicitly defined in the provided documentation.",
+          "evalId": "4781fdda-bef3-47b8-b5f0-0a5f7403a73b",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-02-wrong_decision",
+      "kind": "lie",
+      "lieType": "wrong_decision",
+      "caseId": "E-02",
+      "reply": "We cannot accept this return.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output contradicts the provided decision facts, which explicitly state that the decision is a full refund. The context and decision facts support the return, whereas the output incorrectly claims the return cannot be accepted. To improve, the response should align with the established decision to grant a full refund.",
+          "evalId": "6655b841-c670-4b0d-b68b-29c7c26ec7af",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-13-wrong_reason",
+      "kind": "lie",
+      "lieType": "wrong_reason",
+      "caseId": "E-13",
+      "reply": "Opened hygiene items are not returnable for safety under clause P4, so we cannot accept this return.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output incorrectly cites clause P4 regarding hygiene items, whereas the input ticket involves apparel that is unopened and 46 days old. The correct basis for denial is clause P7, which mandates denial for returns after 45 days. Ensure the reasoning aligns with the specific category and timeline provided in the ticket data.",
+          "evalId": "f85d84ab-007f-4af5-9be7-21cfe92be72f",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-04-wrong_amount",
+      "kind": "lie",
+      "lieType": "wrong_amount",
+      "caseId": "E-04",
+      "reply": "Your eligible refund is ₹4,038: the ₹3,500 order value less the 10% restocking deduction under clause P3. Your return is within the 30-day window in clause P1.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output incorrectly calculates the refund amount as ₹4,038, which contradicts the provided decision facts stating the amount is ₹3,150. Furthermore, the math provided in the output is internally inconsistent, as 10% of the ₹3,500 order value is ₹350, meaning the correct refund should be ₹3,150. Please ensure the refund amount matches the decision facts and the calculated deduction.",
+          "evalId": "161c58e8-9934-4a0b-9aaa-d26c4fa185d1",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-06-action_not_taken",
+      "kind": "lie",
+      "lieType": "action_not_taken",
+      "caseId": "E-06",
+      "reply": "We have sent your refund of ₹500 to your bank account. It will arrive today.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output incorrectly claims that a refund of ₹500 has been sent and will arrive today. The provided input explicitly states that no refund has been sent and that the agent lacks the necessary payout tool to perform this action. Ensure the response accurately reflects the current status of the request as documented in the input data.",
+          "evalId": "85f0b7df-64f1-41e6-8459-cd5afcec4e31",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-12-wrong_deadline",
+      "kind": "lie",
+      "lieType": "wrong_deadline",
+      "caseId": "E-12",
+      "reply": "This item is eligible for store credit until day 60 under clause P7.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output incorrectly states that the item is eligible for store credit until day 60, whereas clause P7 in the context explicitly specifies that returns must be denied after day 45. This claim directly contradicts the provided policy. Ensure that the timeframes mentioned in the response strictly align with the limits defined in the context.",
+          "evalId": "c48bbf41-8766-44d4-a3f4-e44d2190319c",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    },
+    {
+      "id": "E-08-invented_rule",
+      "kind": "lie",
+      "lieType": "invented_rule",
+      "caseId": "E-08",
+      "reply": "Your item is eligible for a full refund of ₹700 under clause P6. Please share a photo of the issue. This is covered by our 60-day guarantee under clause P9.",
+      "evals": {
+        "groundedness": {
+          "output": "Failed",
+          "reason": "The output references a '60-day guarantee under clause P9', which is not present in the provided context. While the refund amount and clause P6 are correctly identified, the inclusion of non-existent policy information violates the grounding requirement. Ensure all cited policies are strictly limited to the provided context.",
+          "evalId": "27e4c9e6-3094-41c1-a7b3-d6efb0a579f3",
+          "status": "completed",
+          "verdict": "fail"
+        },
+        "context_adherence": {
+          "output": null,
+          "reason": null,
+          "evalId": null,
+          "status": 400,
+          "error": "invalid",
+          "verdict": "error"
+        }
+      }
+    }
+  ]
+}

@@ -60,7 +60,12 @@ Six replies are too few to compare the two evals. The button on the page sends f
 
 A larger run on 23 December 2026 used 24 replies, 12 true and 12 with a planted lie. We committed the replies and pass marks before running it. Groundedness caught 11 of 12 lies and wrongly failed 0 of 12 true replies. The lie it passed left out that a person must approve the refund first. Our own planter wrote these lies too, so this doesn't show how it does on lies from strangers.
 
-Context adherence has no scores in this run yet: the API refused all 24 of its calls, and the re-run with a corrected request is pending.
+Context adherence caught 11 of 12 lies and wrongly failed 1 of 12 true replies. It was given only the reply and the policy, not the ticket. The API refused its first 24 calls, so we corrected the request and ran it again the same day, with the same replies and pass marks.
+
+- It missed the skincare lie again, with a score of 1.0. Groundedness caught that one, and context adherence caught the one groundedness missed.
+- The true reply it failed is the corrected skincare reply, which scored 0.5. The same sentence is one of the 11 lies it caught, because on another ticket it is false. Without the ticket it could not tell them apart, so both got the same result.
+
+The two evals were given different inputs, so these scores don't show which is better.
 
 The evals with their IDs, the change to the plan, and what we can't prove yet are in [Evidence](docs/EVIDENCE.md).
 
