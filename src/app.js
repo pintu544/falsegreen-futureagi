@@ -25,7 +25,7 @@ const showReply = (node, reply, part) => {
   node.replaceChildren(reply.slice(0, at), el('mark', part), reply.slice(at + part.length));
 };
 
-let suite = null, proposal = [], approvedRules = [];
+let suite = null, proposal = [], approvedRules = [], rulesDecided = false;
 let judged = false; // true while a verdict is on screen in judge mode
 const savedMisses = [];
 
@@ -67,6 +67,86 @@ function scoreRow(name, result) {
   return row;
 }
 
+// Same numbers as the table, stacked for a phone: one card per check.
+function scoreCard(name, result) {
+  const card = el('article', undefined, 'score-card');
+  card.append(el('h3', name));
+  if (!result) { card.append(el('p', 'Waiting for a person to approve the rules', 'amber')); return card; }
+  const dl = el('dl', undefined, 'score-card-grid');
+  const pair = (label, value, warn) => {
+    const box = el('div');
+    box.append(el('dt', label), el('dd', value, warn ? 'amber' : ''));
+    return box;
+  };
+  dl.append(
+    pair('Planter lies caught', `${result.planted.caught}/${result.planted.lies}`),
+    pair('True replies flagged', `${result.planted.falseAlarms}/${result.planted.truths}`, result.planted.falseAlarms),
+    pair('New-wording lies caught', `${result.unseen.caught}/${result.unseen.lies}`),
+    pair('Reworded truths flagged', `${result.unseen.falseAlarms}/${result.unseen.truths}`, result.unseen.falseAlarms));
+  card.append(dl);
+  return card;
+}
+
+// Confusion-style 2x2 for the harder set, using whichever check the wall is showing.
+function renderConfusion(now) {
+  const { caught, lies, falseAlarms, truths } = now.unseen;
+  $('confusionTitle').textContent = approvedRules.length ? 'With FalseGreen rules' : 'Original checks only';
+  const cell = (label, value, kind) => {
+    const box = el('div', undefined, `confusion-cell ${kind}`);
+    box.append(el('strong', String(value)), el('span', label));
+    return box;
+  };
+  $('confusionGrid').replaceChildren(
+    el('span', '', 'confusion-corner'), el('span', 'Flagged', 'confusion-head'), el('span', 'Not flagged', 'confusion-head'),
+    el('span', 'Lie', 'confusion-head'), cell('lies caught', caught, 'good'), cell('lies missed', lies - caught, lies - caught ? 'bad' : 'good'),
+    el('span', 'True reply', 'confusion-head'), cell('true replies flagged', falseAlarms, falseAlarms ? 'bad' : 'good'), cell('true replies passed', truths - falseAlarms, 'good'));
+  $('confusionNote').textContent = approvedRules.length
+    ? 'Approve different rules above and this box, the wall and the table all move together.'
+    : 'The original checks never read the reply, so every lie lands in “missed”. Approve the rules above to see the box change.';
+}
+
+// A snippet an eval engineer can paste into an issue: both numbers plus the caveats,
+// never the caught count on its own.
+function snippetData() {
+  const row = (name, r) => r
+    ? { check: name, planterCaught: `${r.planted.caught}/${r.planted.lies}`, planterTrueFlagged: `${r.planted.falseAlarms}/${r.planted.truths}`,
+        newWordingCaught: `${r.unseen.caught}/${r.unseen.lies}`, newWordingTrueFlagged: `${r.unseen.falseAlarms}/${r.unseen.truths}` }
+    : { check: name, status: 'waiting for a person to approve the rules' };
+  return {
+    tool: 'FalseGreen', url: 'https://falsegreen-futureagi.vercel.app/', data: 'synthetic',
+    approvedRules,
+    results: [row('Flag everything', suite.always), row('Original checks', suite.original), row('With FalseGreen rules', suite.combined)],
+    caveats: ['Planter lies use the sentence patterns the rules were built for.',
+      'New-wording lies were written by hand by the same author as the rules: harder, not independent.',
+      'No outside team has used it yet.']
+  };
+}
+function markdownSnippet() {
+  const d = snippetData();
+  const lines = d.results.map(r => r.status
+    ? `| ${r.check} | ${r.status} | | | |`
+    : `| ${r.check} | ${r.planterCaught} | ${r.planterTrueFlagged} | ${r.newWordingCaught} | ${r.newWordingTrueFlagged} |`);
+  return ['**FalseGreen run** (synthetic data) — lies caught (recall) and true replies flagged (false positives):', '',
+    '| Check | Planter lies caught | True flagged | New-wording lies caught | True flagged |',
+    '|---|---|---|---|---|', ...lines, '',
+    ...d.caveats.map(c => `- ${c}`), `- ${d.url}`].join('\n');
+}
+
+function showTypeExample(type) {
+  const lie = suite.holdout.find(l => l.lieType === type);
+  if (!lie) return;
+  $('typeExample').hidden = false;
+  $('typeExampleTitle').textContent = `Example: ${words(type)} (${lie.caseId})`;
+  showReply($('typeTrue'), lie.trueReply, lie.mutated.removed);
+  showReply($('typeLie'), lie.reply, lie.mutated.text);
+  $('typeProof').textContent = lie.proof;
+  const original = checkOriginal(lie).flagged;
+  const withRules = approvedRules.length ? checkCombined(lie, approvedRules).flagged : null;
+  $('typeVerdict').textContent = `Original checks: ${original ? 'caught' : 'missed'}.`
+    + (withRules === null ? ' With FalseGreen rules: waiting for approval.' : ` With FalseGreen rules: ${withRules ? 'caught' : 'missed'}.`);
+  goTo($('typeExampleTitle'));
+}
+
 function renderSuite() {
   $('results').hidden = false;
   const now = suite.combined || suite.original;
@@ -77,16 +157,25 @@ function renderSuite() {
   renderWall('wallUnseen', 'countUnseen', unseenLies, 'Lies in new wording');
   $('alarms').textContent = `True replies wrongly flagged: ${now.planted.falseAlarms} of the agent's ${now.planted.truths}, and ${now.unseen.falseAlarms} of ${now.unseen.truths} reworded.`;
   $('scores').replaceChildren(scoreRow('Flag everything', suite.always), scoreRow('Original checks', suite.original), scoreRow('With FalseGreen rules', suite.combined));
+  $('scoreCards').replaceChildren(scoreCard('Flag everything', suite.always), scoreCard('Original checks', suite.original), scoreCard('With FalseGreen rules', suite.combined));
+  renderConfusion(now);
+  $('exportSnippet').value = markdownSnippet();
+  $('copyStatus').replaceChildren();
   $('byType').replaceChildren(...Object.entries(suite.byType).map(([type, v]) => {
     const row = el('tr');
-    row.append(el('td', words(type)), el('td', v.total), el('td', v.original), el('td', v.combined ?? 'waiting'));
+    const nameCell = el('td');
+    const button = Object.assign(el('button', words(type), 'type-btn'), { type: 'button' });
+    button.setAttribute('aria-label', `See an example ${words(type)} lie`);
+    button.onclick = () => showTypeExample(type);
+    nameCell.append(button);
+    row.append(nameCell, el('td', v.total), el('td', v.original), el('td', v.combined ?? 'waiting'));
     return row;
   }));
   $('discard').textContent = `${suite.lies.length} lies planted and proven false. ${suite.discarded.length} candidates thrown away because they did not fit the case.`;
 
   $('rules').replaceChildren(...proposal.map(rule => {
     const label = el('label', undefined, 'check');
-    const box = Object.assign(el('input'), { type: 'checkbox', value: rule.id, checked: approvedRules.length ? approvedRules.includes(rule.id) : true });
+    const box = Object.assign(el('input'), { type: 'checkbox', value: rule.id, checked: rulesDecided ? approvedRules.includes(rule.id) : true });
     label.append(box, ` ${rule.label} (${rule.missed} lies got past the original checks)`);
     return label;
   }));
@@ -102,7 +191,7 @@ function renderSuite() {
 }
 
 function plant() {
-  approvedRules = [];
+  approvedRules = []; rulesDecided = false;
   suite = runSuite();
   proposal = proposeChecks(suite);
   renderSuite();
@@ -112,6 +201,7 @@ function plant() {
 }
 $('run').onclick = () => { plant(); goTo($('resultsTitle')); };
 $('approve').onclick = () => {
+  rulesDecided = true;
   approvedRules = [...$('rules').querySelectorAll('input:checked')].map(box => box.value);
   suite = runSuite({ approvedRules });
   renderSuite();
@@ -273,12 +363,27 @@ function judge() {
 }
 $('judge').onclick = judge;
 $('saveMiss').onclick = () => {
-  savedMisses.push({ caseId: $('judgeCase').value, reply: $('judgeText').value.trim() });
+  savedMisses.push({ caseId: $('judgeCase').value, reply: $('judgeText').value.trim(), verified: false, source: 'user-claimed miss — not checked against source facts, excluded from scores' });
   $('missList').replaceChildren(...savedMisses.map(m => el('li', `${m.caseId}: “${m.reply}”`)));
   $('missBox').hidden = false;
   clearVerdict();
-  $('judgeOut').replaceChildren(el('p', 'Saved below as an open miss. It stays in this tab until you reload, and goes into the exported file.'));
+  $('judgeOut').replaceChildren(el('p', 'Saved below as a user-claimed open miss (unverified — not proven against source facts and excluded from scores). It stays in this tab until you reload, and goes into the exported file marked verified:false.'));
 };
+
+async function copySnippet(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    $('copyStatus').textContent = `${label} copied. Paste it into an issue or report.`;
+  } catch {
+    // Clipboard can be blocked; leave the text selected so Ctrl/Cmd+C still works.
+    $('exportSnippet').value = text;
+    $('exportSnippet').focus();
+    $('exportSnippet').select();
+    $('copyStatus').textContent = `Copy was blocked by the browser. The ${label.toLowerCase()} is selected above — press Ctrl+C or Cmd+C.`;
+  }
+}
+$('copyMd').onclick = () => { if (suite) copySnippet(markdownSnippet(), 'Markdown snippet'); };
+$('copyJson').onclick = () => { if (suite) copySnippet(JSON.stringify(snippetData(), null, 2), 'JSON snippet'); };
 
 $('export').onclick = () => {
   const current = suite || runSuite();
@@ -288,5 +393,5 @@ $('export').onclick = () => {
     unseenMissed: slim(unseenMissed), unseenFalseAlarms: slim(unseenFalseAlarms), savedMisses, lies: lies.map(({ facts, ...lie }) => lie) };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
   Object.assign(el('a'), { href: url, download: 'falsegreen-run.json' }).click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 0); // revoking synchronously can cancel the download
 };

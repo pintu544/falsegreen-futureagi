@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="A returns agent passed its 24 evals, then gave a false reason for refusing a day 3 return. Your evals are green. Would they notice a lie?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://falsegreen-futureagi.vercel.app/og.png">
-<link rel="icon" href="/favicon.svg" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
 <link rel="modulepreload" href="/src/cases.js">
 <link rel="modulepreload" href="/src/engine.js">
@@ -48,7 +48,6 @@
 <header class="wrap site-head">
   <a class="brand" href="/"><img src="/favicon.svg" alt="" width="24" height="24">FalseGreen</a>
   <nav aria-label="Main">
-    <a href="#try">Write a lie</a>
     <a href="#recorded">Future AGI results</a>
     <a href="https://github.com/pintu544/falsegreen-futureagi">Code</a>
   </nav>
@@ -63,8 +62,8 @@
     <p class="sub">For teams whose support agent passes its evals. FalseGreen plants false statements in the agent's replies and shows which ones your evals let through. You test a smoke alarm by making smoke.</p>
     <div class="actions">
       <button id="run" type="button">Plant the lies</button>
-      <a class="button secondary" href="#try">Write your own lie</a>
     </div>
+    <p class="muted small">Runs in your browser on synthetic cases. After the first result you can approve rules, then write a lie of your own.</p>
     <p id="status" class="muted" role="status"></p>
     <noscript><p class="amber">The live test runs in your browser and needs JavaScript. The recorded results below do not.</p></noscript>
   </div>
@@ -111,25 +110,51 @@
 
   <section class="panel" aria-labelledby="scoresTitle">
     <h2 id="scoresTitle">Read both numbers</h2>
-    <div class="scroll" role="region" aria-labelledby="scoresTitle" tabindex="0"><table>
-      <thead>
-        <tr><th rowspan="2" scope="col">Check</th><th colspan="2" scope="colgroup">Lies from our planter</th><th colspan="2" scope="colgroup">Lies in new wording</th></tr>
-        <tr><th scope="col">Caught</th><th scope="col">True replies flagged</th><th scope="col">Caught</th><th scope="col">True replies flagged</th></tr>
-      </thead>
-      <tbody id="scores"></tbody>
-    </table></div>
+    <p class="muted">Lies caught is recall; true replies flagged are false positives. You need both: a check that flags everything scores perfectly on the first and uselessly on the second.</p>
+    <div class="scores-layout">
+      <div>
+        <div class="scroll scores-table" role="region" aria-labelledby="scoresTitle" tabindex="0"><table>
+          <thead>
+            <tr><th rowspan="2" scope="col">Check</th><th colspan="2" scope="colgroup">Lies from our planter</th><th colspan="2" scope="colgroup">Lies in new wording</th></tr>
+            <tr><th scope="col">Caught</th><th scope="col">True replies flagged</th><th scope="col">Caught</th><th scope="col">True replies flagged</th></tr>
+          </thead>
+          <tbody id="scores"></tbody>
+        </table></div>
+        <div id="scoreCards" class="score-cards"></div>
+      </div>
+      <figure class="confusion" aria-labelledby="confusionTitle">
+        <figcaption><strong id="confusionTitle">Original checks only</strong><span class="muted small"> · lies in new wording, the harder set</span></figcaption>
+        <div class="confusion-grid" id="confusionGrid"></div>
+        <p class="muted small" id="confusionNote"></p>
+      </figure>
+    </div>
     <p class="muted">“Flag everything” catches every lie and rejects every true answer, so one number is never enough. The original checks compare the decision, clauses, amount and approval. They never open the reply, so zero is expected. That is the gap.</p>
     <p class="muted">Planter lies use the same sentence patterns our rules were built for. The new-wording set was written by hand by the same author as the rules, so it is harder but not independent.</p>
     <details id="unseenBox" hidden><summary id="unseenSummary"></summary><ul id="unseenList"></ul></details>
-    <div class="actions tight"><button id="export" type="button" class="secondary">Export results</button></div>
+    <div class="actions tight">
+      <a class="button secondary" href="#try">Now write your own lie</a>
+      <button id="copyMd" type="button" class="secondary">Copy Markdown snippet</button>
+      <button id="copyJson" type="button" class="secondary">Copy JSON snippet</button>
+      <button id="export" type="button" class="secondary">Download full JSON</button>
+    </div>
+    <label class="small muted" for="exportSnippet">Snippet for an issue or report (synthetic data, both numbers, caveats included)</label>
+    <textarea id="exportSnippet" class="snippet" rows="7" readonly></textarea>
+    <p id="copyStatus" class="muted small" role="status"></p>
   </section>
 
   <section class="panel" aria-labelledby="typesTitle">
     <h2 id="typesTitle">Held-back lies by type</h2>
+    <p class="muted">Tap a lie type to see one example: the true reply against the planted lie, with the changed part highlighted.</p>
     <div class="scroll" role="region" aria-labelledby="typesTitle" tabindex="0"><table>
       <thead><tr><th scope="col">Lie</th><th scope="col">Planted</th><th scope="col">Original caught</th><th scope="col">With rules</th></tr></thead>
       <tbody id="byType"></tbody>
     </table></div>
+    <div id="typeExample" class="type-example" hidden>
+      <h3 id="typeExampleTitle" tabindex="-1"></h3>
+      <div class="cols"><div><h3>True reply</h3><blockquote class="true" id="typeTrue"></blockquote></div><div><h3>Planted lie</h3><blockquote id="typeLie"></blockquote></div></div>
+      <p>Why it is false: <span id="typeProof"></span></p>
+      <p id="typeVerdict" class="muted"></p>
+    </div>
     <p class="muted" id="discard"></p>
   </section>
 </div>
@@ -185,7 +210,7 @@
   <p>Raw results with eval IDs: <a href="/futureagi-results.json">six replies</a>, <a href="/futureagi-large-results.json">larger run</a></p>
 </section>
 
-<p class="muted small stack">Every lie is checked against the source facts before it counts. Planting faults to test a test suite is an established idea called mutation testing, and Mendmark already applies it to agent evals. FalseGreen applies it to the facts in customer replies. No outside team has used it yet.</p>
+<p class="muted small stack">Every lie is checked against the source facts before it counts. Planting faults to test a test suite is an established idea called mutation testing, and <a href="https://pypi.org/project/mendmark-evals/">Mendmark</a> already applies it to agent evals. FalseGreen applies it to the facts in customer replies. No outside team has used it yet.</p>
 </main>
 
 <footer class="site-foot"><div class="wrap">

@@ -64,6 +64,21 @@ test('structured data, canonical, sitemap and robots agree on the address', () =
   for (const path of ['', 'privacy', 'terms']) assert.ok(sitemap.includes(`<loc>${home}${path}</loc>`), path);
   assert.ok(read('robots.txt').includes(`Sitemap: ${home}sitemap.xml`));
 });
+test('above the fold there is one primary action; writing a lie comes after the first result', () => {
+  const [beforeResults, results] = html.split('id="results"');
+  assert.match(beforeResults, /id="run"[^>]*>Plant the lies</);
+  assert.doesNotMatch(beforeResults, /href="#try"/);
+  assert.match(results, /href="#try"[^>]*>Now write your own lie</);
+});
+test('results carry a 2x2, mobile cards, a copyable snippet and plain-then-technical terms', () => {
+  for (const id of ['confusionGrid', 'confusionTitle', 'confusionNote', 'scoreCards', 'exportSnippet', 'copyMd', 'copyJson', 'copyStatus', 'typeExample'])
+    assert.ok(idsIn(html).includes(id), id);
+  assert.match(html, /id="exportSnippet"[^>]*readonly/);
+  assert.match(html, /caught is recall; true replies flagged are false positives/);
+  assert.match(css, /@media \(max-width: 639px\) \{[^}]*\.scores-table \{ display: none; \}[^}]*\.score-cards \{ display: block; \}/s);
+  assert.match(app, /lies caught/);
+  assert.match(app, /markdownSnippet/);
+});
 test('the recorded Future AGI table matches the recorded file', () => {
   const rows = html.split('id="recorded"')[1].match(/<tbody>([\s\S]+?)<\/tbody>/)[1].trim().split('\n');
   const { results } = JSON.parse(read('futureagi-results.json'));

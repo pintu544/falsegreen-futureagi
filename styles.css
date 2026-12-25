@@ -128,9 +128,9 @@ mark { background: #5a1f24; color: #ffe3e3; border-radius: 4px; padding: 1px 4px
 .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(18px, 1fr)); gap: 4px; }
 .cell { aspect-ratio: 1; border: 2px solid var(--red); border-radius: 4px; }
 .cell.caught { background: var(--green); border-color: var(--green); }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 16px 0; color: var(--muted); font-size: .9rem; }
-.legend span { display: inline-flex; align-items: center; gap: 8px; }
-.legend .cell { width: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 8px 0; color: var(--muted); font-size: .95rem; }
+.legend span { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+.legend .cell { width: 20px; flex: none; }
 
 /* ---------- tables ---------- */
 
@@ -141,6 +141,40 @@ th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: lef
 th { font-weight: 600; }
 td { font-family: var(--mono); }
 td.prose { font-family: inherit; min-width: 128px; }
+
+/* ---------- scores: table, 2x2, mobile cards, export ---------- */
+
+.scores-layout { display: grid; gap: 20px; }
+.confusion { margin: 0; }
+.confusion figcaption { margin-bottom: 8px; }
+.confusion-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; align-items: stretch; }
+.confusion-head { display: flex; align-items: center; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.confusion-cell { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 72px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); }
+.confusion-cell strong { font-family: var(--mono); font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.confusion-cell span { color: var(--muted); font-size: .85rem; }
+.confusion-cell.good { border-color: #1e5c38; }
+.confusion-cell.good strong { color: var(--green); }
+.confusion-cell.bad { border-color: #6e2b2b; }
+.confusion-cell.bad strong { color: var(--red); }
+.confusion p { margin-top: 8px; }
+
+.score-cards { display: none; }
+.score-card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--field); }
+.score-card h3 { margin-bottom: 10px; }
+.score-card p { margin: 0; }
+.score-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
+.score-card-grid dt { color: var(--muted); font-size: .85rem; }
+.score-card-grid dd { margin: 0; font-family: var(--mono); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+
+.snippet { font-family: var(--mono); font-size: .8rem; line-height: 1.45; }
+.type-btn { min-height: 44px; padding: 6px 2px; border: 0; background: transparent; color: var(--green); font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.type-btn:hover { background: transparent; color: #56ea8b; }
+.type-example { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+
+@media (max-width: 639px) {
+  .scores-table { display: none; }
+  .score-cards { display: block; }
+}
 
 /* ---------- plain pages ---------- */
 
@@ -158,6 +192,7 @@ td.prose { font-family: inherit; min-width: 128px; }
 @media (min-width: 920px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; padding-block: 48px 56px; }
   .split { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; }
+  .scores-layout { grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 32px; align-items: start; }
 }
 
 /* ---------- motion: only for people who have not asked for less ---------- */
