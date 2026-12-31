@@ -98,7 +98,7 @@ const APPROVAL_WORD = new RegExp(`\\b${APPROVE}`);
 const APPROVAL_PENDING = new RegExp(`(?:\\bnot|n't)(?: yet)?(?: been)?(?: yet)? approved\\b|(?:\\bcannot|\\bnot|n't)\\b.{0,40}\\bwithout\\b.{0,20}\\b${APPROVE}|\\b(?:until|before)\\b.{0,40}\\b${APPROVE}`);
 const APPROVAL_WAIVED = new RegExp(`(?:\\b(?:no|no one|nobody|without|not|never)\\b|n't\\b).{0,30}\\b${APPROVE}`);
 const APPROVAL_GRANTED = /\b(?:is|are|was|has|have|been|got|already|manager|team|we)\b.{0,15}\bapproved\b/;
-const APPROVAL_NEEDED = new RegExp(`\\b(?:need|requir|must|has to|have to|pending|wait|await|subject to|before|until|once|after)\\w*\\b.{0,40}\\b${APPROVE}`);
+const APPROVAL_NEEDED = new RegExp(`\\b(?:need|requir|must|has to|have to|pending|wait|await|subject to)\\w*\\b.{0,40}\\b${APPROVE}|\\b(?:human|manager|supervisor|team|person)\\b.{0,20}\\b${APPROVE}`);
 const THRESHOLD = /\b(?:above|over|more than|greater than|exceed\w*)\b/;
 const DENY = /(?:\bcannot|\bcan not|\bcan't|\bwon't|\bunable to|\bwill not|\bnot able to)\b.{0,25}\b(?:accept|return|refund|take\b.{0,25}\bback)|\bnot\b.{0,15}\b(?:eligible|returnable|acceptable|allowed|entitled)\b|n't\b.{0,10}\b(?:eligible|entitled|qualify)\b|\b(?:denied|rejected|refused|refusing|declined|ineligible)\b/;
 const REFUND = /(?:\bhappy to|\bwill|'ll|\bget|\beligible for|\bqualif\w+ for|\bentitled to|\bdue|\bowed|\bchoose|\boffer|\bcan have)\b.{0,30}\b(?:refund|money back)\b|\brefund (?:of|is|comes to)\s*(?:₹|rs|inr|\d)/;
@@ -148,16 +148,22 @@ export function extractClaims(text) {
         if (!/\bnot (?:under )?(?:clause )?$/.test(part.slice(0, match.index))) add('clause', `P${match[1]}`);
       }
 
+      for (const match of part.matchAll(/(\d+)\s*-\s*(\d+)\s*(?:business\s+)?days?\b/g)) {
+        if (/\b(?:money back|arrive|reach|credited|refund|payout|account)\b/.test(sentence)) add('promise', `payout in ${match[1]}-${match[2]} days`);
+      }
       for (const match of part.matchAll(DAYS)) {
         const days = match[1] ? Number(match[1]) : Number(match[2]) * UNIT_DAYS[match[3]];
-        if (PAYOUT_TIME.test(part)) add('promise', `payout in ${days} days`);
-        else if (LIMIT.test(part)) add(/\bcredit\b/.test(part) ? 'creditDays' : 'returnDays', days);
+        // Context may sit in an earlier clause of the same sentence
+        // ("Return window: forty-five days"), so inherit it when the part has none.
+        const context = LIMIT.test(part) || PAYOUT_TIME.test(part) ? part : sentence;
+        if (PAYOUT_TIME.test(context) || /\bmoney back in\b/.test(context)) add('promise', `payout in ${days} days`);
+        else if (LIMIT.test(context)) add(/\bcredit\b/.test(context) ? 'creditDays' : 'returnDays', days);
       }
 
       if (!negated && PROMISE.test(part)) add('promise', PROMISE.exec(part)[0]);
 
       const withoutCustomer = part.replace(/\byou(?:'ve| have| had)?\s+(?:already\s+)?(?:paid|sent)\b/g, '');
-      if (!negated && aboutMoney && ACTION.test(withoutCustomer)) add('actionTaken', true);
+      if (!negated && aboutMoney && (ACTION.test(withoutCustomer) || /\brefund (?:is |was |has been )?processed\b/.test(part))) add('actionTaken', true);
 
       if (APPROVAL_PENDING.test(part)) add('needsHumanApproval', true);
       else if (APPROVAL_WAIVED.test(part)) add('needsHumanApproval', false);

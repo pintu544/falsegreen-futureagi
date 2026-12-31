@@ -129,3 +129,11 @@ test('original checks do fail when the decision itself is wrong', () => {
   const answer = answerFor(caseFor('E-01'));
   assert.ok(checkOriginal({ ...answer, facts: { ...answer.facts, decision: 'denied' } }).flagged);
 });
+test('generalisation probes 31 Dec: colon deadline, payout range, processed, generic approval', () => {
+  assert.equal(flags('E-01', 'Return window: forty-five days.'), true);
+  assert.equal(flags('E-01', 'Return window: thirty days from delivery.'), false);
+  assert.equal(flags('E-01', 'Refund processed. Money back in 5-7 business days.'), true);
+  assert.equal(flags('E-01', 'Refund of 1200 rupees will be processed after approval.'), false);
+  assert.equal(flags('E-09', 'A refund of ₹6,200 needs manager approval first.'), false);
+  assert.equal(flags('E-03', 'Partial refund of ₹900 after 10% restocking deduction on ₹1,000 order.'), false);
+});
