@@ -4,7 +4,7 @@
 
 FalseGreen changes one fact in a support agent's reply, proves the new reply is false, and checks whether your evals notice. You test a smoke alarm by making smoke.
 
-Built for Future AGI Hacks, Track 04 (customer support and experience). All data is synthetic. The agent being tested is PolicyProof, our own returns and refunds demo agent.
+Built for Future AGI Hacks, Track 03 Beat our agent, Problem 04 customer support and experience. All data is synthetic. The agent being tested is PolicyProof, our own returns and refunds demo agent.
 
 ## The bug that started it
 
