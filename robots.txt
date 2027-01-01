@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://falsegreen-futureagi.vercel.app/sitemap.xml
+Sitemap: https://falsegreeen.xyz/sitemap.xml

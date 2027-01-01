@@ -113,7 +113,7 @@ function snippetData() {
         newWordingCaught: `${r.unseen.caught}/${r.unseen.lies}`, newWordingTrueFlagged: `${r.unseen.falseAlarms}/${r.unseen.truths}` }
     : { check: name, status: 'waiting for a person to approve the rules' };
   return {
-    tool: 'FalseGreen', url: 'https://falsegreen-futureagi.vercel.app/', data: 'synthetic',
+    tool: 'FalseGreen', url: 'https://falsegreeen.xyz/', data: 'synthetic',
     approvedRules,
     results: [row('Flag everything', suite.always), row('Original checks', suite.original), row('With FalseGreen rules', suite.combined)],
     caveats: ['Planter lies use the sentence patterns the rules were built for.',
