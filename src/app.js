@@ -176,7 +176,7 @@ function renderSuite() {
   $('rules').replaceChildren(...proposal.map(rule => {
     const label = el('label', undefined, 'check');
     const box = Object.assign(el('input'), { type: 'checkbox', value: rule.id, checked: rulesDecided ? approvedRules.includes(rule.id) : true });
-    label.append(box, ` ${rule.label} (${rule.missed} lies got past the original checks)`);
+    label.append(box, ` ${rule.label} (${rule.missed} ${rule.missed === 1 ? 'lie' : 'lies'} got past the original checks)`);
     return label;
   }));
 
