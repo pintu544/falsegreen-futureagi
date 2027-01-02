@@ -7,3 +7,9 @@
 /spec
 /tests
 /private
+/submission-screenshots
+/futureagi-large-plan.json
+/futureagi-large-results.before-*.json
+/launch-checklist-statuses.json
+/package.json
+/package-lock.json

@@ -141,8 +141,12 @@ test('docs: site, script and pack hard-coded numbers match the code and recorded
       assert.match(line, /earlier|old|withdrawn|don't quote/i, line);
   for (const file of ['README.md', 'SUBMISSION-PACK.md', 'demo-script.md', 'index.html'])
     assert.match(read(`docs/before-2026-12-22/${file}`).slice(0, 400), /withdrawn/i, file);
+  for (const file of ['research-2026-12-22/BRIEF.md', 'research-2026-12-22/SYNTHESIS.md',
+    'research-2026-12-22/CLAUDE-SYNTHESIS-BRIEF.md', 'research-2026-12-22/muse.md', 'spec/WINNING-PLAN.md'])
+    assert.match(read(file).slice(0, 400), /withdrawn/i, file);
 });
 test("docs: people's lies stay out of git and off the site", () => {
   assert.match(read('.gitignore'), /^private\/$/m);
+  assert.match(read('.gitignore'), /^OUTREACH\*\.md$/m);
   assert.match(read('.vercelignore'), /^\/private$/m);
 });

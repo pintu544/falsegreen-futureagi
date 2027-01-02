@@ -19,3 +19,23 @@ test('failure is graceful', async () => {
   assert.equal(r.ok, false); assert.equal(r.status, 402);
 });
 test('parse empty response', () => assert.equal(parseEvalResponse({}).evalId, null));
+
+import { makeRateLimiter, clientIp } from '../lib/rate-limit.js';
+test('rate limiter: spoofed forwarded-for cannot multiply per-instance burn', () => {
+  let t = 0;
+  const limited = makeRateLimiter({ perIp: 2, perInstance: 3, windowMs: 60000, now: () => t });
+  const req = (xff) => ({ headers: { 'x-forwarded-for': xff }, socket: {} });
+  assert.equal(clientIp(req('1.1.1.1, 9.9.9.9')), '9.9.9.9'); // last hop, not client-supplied first
+  assert.equal(limited(req('a, 9.9.9.9')), false);
+  assert.equal(limited(req('b, 9.9.9.9')), false);
+  assert.equal(limited(req('c, 9.9.9.9')), true); // per-address cap despite new spoofed prefix
+  assert.equal(limited(req('d, 8.8.8.8')), false); // third instance slot
+  assert.equal(limited(req('e, 7.7.7.7')), true); // instance-wide cap
+  t = 60001;
+  assert.equal(limited(req('f, 7.7.7.7')), false); // window resets
+});
+test('provider error detail has echoed keys redacted', async () => {
+  const r = await runFutureAgiEval({ evalName: 'groundedness', inputs: {}, apiKey: 'key-123456', secretKey: 'secret-123456',
+    fetchFn: async () => ({ ok: false, status: 401, json: async () => ({ detail: 'key key-123456 rejected for account x' }) }) });
+  assert.equal(r.error, 'key [REDACTED] rejected for account x');
+});

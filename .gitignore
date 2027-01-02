@@ -3,3 +3,6 @@ node_modules/
 .env*
 research-2026-12-22/*.log
 private/
+# Outreach names/targets must never be committed (OUTREACH.md is already
+# tracked in history — Pintu decision pending; this stops new sweeps).
+OUTREACH*.md

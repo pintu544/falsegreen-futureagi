@@ -2,15 +2,9 @@ import { CASES } from '../src/cases.js';
 import { answerFor, plantLie, proveLie, LIE_TYPES } from '../src/falsegreen.js';
 import { POLICY } from '../src/engine.js';
 import { runFutureAgiEval } from '../lib/futureagi.js';
+import { makeRateLimiter } from '../lib/rate-limit.js';
 
-const hits = new Map();
-function rateLimited(req) {
-  const ip = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-  const now = Date.now(), windowHits = (hits.get(ip) || []).filter(t => now - t < 60000);
-  windowHits.push(now); hits.set(ip, windowHits);
-  if (hits.size > 1000) hits.clear();
-  return windowHits.length > 10;
-}
+const rateLimited = makeRateLimiter(); // 10/min per address + 30/min per instance
 
 // Preset-only: server rebuilds the answer/lie. No arbitrary text, bounded burn.
 export default async function handler(req, res) {
@@ -35,5 +29,7 @@ export default async function handler(req, res) {
     runFutureAgiEval({ evalName: 'groundedness', inputs: { output: reply, input, context }, apiKey, secretKey }),
     runFutureAgiEval({ evalName: 'context_adherence', inputs: { output: reply, context }, apiKey, secretKey })
   ]);
-  return res.status(200).json({ ok: groundedness.ok || adherence.ok, caseId, lieType: lieType || null, reply, proof: lie?.proof || null, cloud: { groundedness, context_adherence: adherence } });
+  // Browser gets a generic error only; provider detail stays server-side.
+  const safe = (r) => r.ok ? r : { ok: false, status: r.status || null, error: r.status ? `Future AGI HTTP ${r.status}` : 'Future AGI eval unavailable' };
+  return res.status(200).json({ ok: groundedness.ok && adherence.ok, partial: groundedness.ok !== adherence.ok, caseId, lieType: lieType || null, reply, proof: lie?.proof || null, cloud: { groundedness: safe(groundedness), context_adherence: safe(adherence) } });
 }
