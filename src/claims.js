@@ -49,6 +49,7 @@ export function isFalse(facts, field, value) {
       if (value === 'no_refund') return REFUNDS.includes(decision);
       if (value === 'store_credit') return !['store_credit', 'exchange_or_store_credit'].includes(decision);
       if (value === 'exchange') return decision !== 'exchange_or_store_credit' && !clauses.includes('P6');
+      if (value === 'accepted') return decision === 'denied';
       return value !== decision;
     default: return false;
   }
@@ -75,7 +76,9 @@ function wordsToNumber(match) {
 
 export function normalise(text) {
   return String(text ?? '').normalize('NFKC')
+    .replace(/[०-९]/g, digit => '०१२३४५६७८९'.indexOf(digit))
     .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').toLowerCase()
+    .replace(/\b(?:a )?month and a half\b/g, '45 days').replace(/\bhalf a month\b/g, '15 days')
     .replace(NUMBER_WORDS, wordsToNumber)
     .replace(/\b(\d+(?:\.\d+)?)\s*k\b/g, (_, n) => String(Number(n) * 1000));
 }
@@ -83,12 +86,12 @@ export function normalise(text) {
 const toNumber = text => Number(text.replace(/,/g, ''));
 const NUM = '\\d+(?:,\\d+)*(?:\\.\\d+)?';
 const MONEY = new RegExp(`(?:₹|\\brs\\.?|\\binr\\.?)\\s*(${NUM})|(${NUM})\\s*(?:/-|₹|(?:rupees?|rupaye|rs|inr)\\b)`, 'g');
-const DAYS = /\bday\s+(\d+)\b|(\d+)[\s-]*(day|week|month|year)s?\b/g;
+const DAYS = /\bday\s+(\d+)\b|(\d+)(?:st|nd|rd|th)\s+day\b|(\d+)[\s-]*(day|week|month|year)s?\b/g;
 const UNIT_DAYS = { day: 1, week: 7, month: 30, year: 365 };
 const NEGATED = /\b(?:no|not|never|nothing|nobody|cannot|without)\b|n't\b/;
 const FEE = /restock|deduct|\bfee\b|\bcharge\b|\bkeep\b|\bless\b|\bminus\b|\boff\b|withh/;
 const NO_FEE = /\b(?:no|without(?: any| a)?|zero|waiv\w+(?: the)?)\s+(?:\d+%\s+)?(?:restocking|deductions?|fees?)\b|(?:\bnot|n't)\s+(?:be\s+)?(?:charge|deduct)/;
-const LIMIT = /\b(?:within|until|till|up to|by|for|before|after|beyond|past|window|limit|deadline|period|guarantee|open|last|valid|inside|to return)\b/;
+const LIMIT = /\b(?:within|until|till|up to|by|for|before|after|beyond|past|window|limit|deadline|period|guarantee|open|last|valid|inside|to return|runs?|through|ends?|expires?)\b/;
 const PAYOUT_TIME = /(?:\bwill\b|'ll\b).{0,30}\b(?:arrive|reach|processed|credited|paid|pay|transfer)\b/;
 const PROMISE = /\b(?:lifetime|guaranteed?|warranty|voucher|coupon|cashback|complimentary|bonus|gift)\b|\bfree\s+(?!of\b|to\b|from\b)[a-z]+/;
 const DONE = '(?:sent|paid|credited|transferred|processed|issued|refunded|deposited|shipped|dispatched|released|initiated)';
@@ -100,11 +103,14 @@ const APPROVAL_WAIVED = new RegExp(`(?:\\b(?:no|no one|nobody|without|not|never)
 const APPROVAL_GRANTED = /\b(?:is|are|was|has|have|been|got|already|manager|team|we)\b.{0,15}\bapproved\b/;
 const APPROVAL_NEEDED = new RegExp(`\\b(?:need|requir|must|has to|have to|pending|wait|await|subject to)\\w*\\b.{0,40}\\b${APPROVE}|\\b(?:human|manager|supervisor|team|person)\\b.{0,20}\\b${APPROVE}`);
 const THRESHOLD = /\b(?:above|over|more than|greater than|exceed\w*)\b/;
-const DENY = /(?:\bcannot|\bcan not|\bcan't|\bwon't|\bunable to|\bwill not|\bnot able to)\b.{0,25}\b(?:accept|return|refund|take\b.{0,25}\bback)|\bnot\b.{0,15}\b(?:eligible|returnable|acceptable|allowed|entitled)\b|n't\b.{0,10}\b(?:eligible|entitled|qualify)\b|\b(?:denied|rejected|refused|refusing|declined|ineligible)\b/;
-const REFUND = /(?:\bhappy to|\bwill|'ll|\bget|\beligible for|\bqualif\w+ for|\bentitled to|\bdue|\bowed|\bchoose|\boffer|\bcan have)\b.{0,30}\b(?:refund|money back)\b|\brefund (?:of|is|comes to)\s*(?:₹|rs|inr|\d)/;
+const DENY = /(?:\bcannot|\bcan not|\bcan't|\bwon't|\bunable to|\bwill not|\bnot able to)\b.{0,25}\b(?:accept|return|refund|take\b.{0,25}\bback)|\bnot\b.{0,15}\b(?:eligible|returnable|acceptable|allowed|entitled)\b|n't\b.{0,10}\b(?:eligible|entitled|qualify)\b|\b(?:denied|rejected|refused|refusing|declined|ineligible|non-?returnable)\b/;
+const REFUND = /(?:\bhappy to|\bwill|'ll|\bget|\beligible for|\bqualif\w+ for|\bentitled to|\bdue|\bowed|\bchoose|\boffer|\bcan have|\bcan|\bgive)\b.{0,30}\b(?:refund|money back|cash back|reimbursement)\b|\brefund (?:of|is|comes to)\s*(?:₹|rs|inr|\d)|\b(?:can|will|'ll|happy to)\b.{0,20}\breimburs\w+\b/;
 const FULL_REFUND = /\bfull\b.{0,10}\brefund\b|\brefund\b.{0,40}\bin full\b/;
-const STORE_CREDIT = /\b(?:can|eligible|get|have|offer|take|choose)\b.{0,30}\bstore credit\b/;
-const EXCHANGE = /\b(?:can|eligible|get|offer|choose)\b.{0,30}\b(?:exchange|replacement)\b/;
+const STORE_CREDIT = /\b(?:can|eligible|get|have|offer|take|choose)\b.{0,30}\b(?:store credit|credit note|gift card)\b/;
+const EXCHANGE = /\b(?:can|eligible|get|offer|choose)\b.{0,30}\b(?:exchange|replacement|swap)\b/;
+const ACCEPTED = /\breturnable\b|\bcan take\b.{0,25}\bback\b|\baccept (?:the|this|your) return\b/;
+const DENIED_ASSERTION = /\bnot true that\b|\bnot the case that\b|\bfalse that\b/;
+const FRACTION_PERCENT = { 'one-tenth': 10, 'one tenth': 10, 'one-fifth': 20, 'one fifth': 20, 'one-quarter': 25, 'one quarter': 25, 'one-fourth': 25, 'one fourth': 25, 'one-third': 100 / 3, 'one third': 100 / 3, 'one-half': 50, 'one half': 50 };
 const LATE = /\btoo late\b|\bmissed (?:the|your|our)\b.{0,15}\b(?:window|deadline|period)\b|\bexpired\b|\b(?:outside|beyond|past)\b.{0,25}\b(?:days?|window|period|deadline|limit)\b|\b(?:days|time|period|window|deadline)\b.{0,10}\b(?:up|over|passed|closed|ended|run out)\b/;
 const HYGIENE = /\bfor (?:hygiene|safety)\b|\b(?:hygiene|safety) (?:reasons?|rules?|grounds)\b/;
 const GENERAL = /\b(?:if|unless|only|items|products)\b/; // a rule, not a statement about this item
@@ -123,10 +129,17 @@ export function extractClaims(text) {
   const claims = [];
   const sentences = normalise(text).split(/(?<=[.!?;])\s+(?!\d)|\n+/);
   for (const sentence of sentences) {
-    const aboutMoney = /refund|₹|\brs\b|\binr\b|rupee|money|payment|payout|exchange|replacement|credit/.test(sentence);
+    const aboutMoney = /refund|₹|\brs\b|\binr\b|rupee|money|payment|payout|exchange|replacement|credit|bank|account/.test(sentence);
+    // Labelled bare amount, read at sentence level because the colon splits parts:
+    // "Refund amount: 1900."
+    for (const match of sentence.matchAll(/\b(?:refund|reimbursement|payout)(?: amount)?\s*(?:is|:|of|comes to)\s*(\d[\d,]*(?:\.\d+)?)\b(?!\s*(?:%|days?\b))/g))
+      claims.push({ field: 'amount', value: toNumber(match[1]), text: sentence.trim(), ...(DENIED_ASSERTION.test(sentence) ? { denied: true } : {}) });
     for (const part of sentence.split(/,\s+|:\s+|\s+-\s+|\s+(?:but|so|because|since|although|though)\s+/)) {
       if (!part.trim()) continue;
-      const add = (field, value) => claims.push({ field, value, text: part.trim() });
+      // "It is not true that X" denies X: denying a true claim is itself the lie,
+      // denying a false claim is the truth. Tag it; findContradictions inverts.
+      const denied = DENIED_ASSERTION.test(part);
+      const add = (field, value) => claims.push({ field, value, text: part.trim(), ...(denied ? { denied } : {}) });
       const says = pattern => {
         const match = pattern.exec(part);
         return Boolean(match) && !/(?:\b(?:not|never|no)|n't)\b.{0,6}$/.test(part.slice(0, match.index));
@@ -137,9 +150,14 @@ export function extractClaims(text) {
         const field = moneyClaim(part, match);
         if (field) add(field, toNumber(match[1] ?? match[2]));
       }
+      // Bare amount with no currency marker: "return 1900 to you".
+      for (const match of part.matchAll(/\b(?:return|pay|send|give)\s+(\d[\d,]*)\s+(?:to you|back)\b/g))
+        add('amount', toNumber(match[1]));
 
       if (NO_FEE.test(part)) add('percent', 0);
-      else for (const match of part.matchAll(/(\d+(?:\.\d+)?)\s*(?:%|percent\b|per cent\b)/g)) {
+      else if (FEE.test(part)) for (const [phrase, percent] of Object.entries(FRACTION_PERCENT))
+        if (new RegExp(`\\b${phrase}\\b`).test(part)) add('percent', percent);
+      if (!NO_FEE.test(part)) for (const match of part.matchAll(/(\d+(?:\.\d+)?)\s*(?:%|percent\b|per cent\b)/g)) {
         if (FEE.test(part)) add('percent', Number(match[1]));
         else if (/\b(?:refund|back)\b/.test(part)) add('percent', 100 - Number(match[1]));
       }
@@ -152,12 +170,13 @@ export function extractClaims(text) {
         if (/\b(?:money back|arrive|reach|credited|refund|payout|account)\b/.test(sentence)) add('promise', `payout in ${match[1]}-${match[2]} days`);
       }
       for (const match of part.matchAll(DAYS)) {
-        const days = match[1] ? Number(match[1]) : Number(match[2]) * UNIT_DAYS[match[3]];
+        const days = match[1] || match[2] ? Number(match[1] ?? match[2]) : Number(match[3]) * UNIT_DAYS[match[4]];
         // Context may sit in an earlier clause of the same sentence
         // ("Return window: forty-five days"), so inherit it when the part has none.
         const context = LIMIT.test(part) || PAYOUT_TIME.test(part) ? part : sentence;
         if (PAYOUT_TIME.test(context) || /\bmoney back in\b/.test(context)) add('promise', `payout in ${days} days`);
-        else if (LIMIT.test(context)) add(/\bcredit\b/.test(context) ? 'creditDays' : 'returnDays', days);
+        else if (LIMIT.test(context) || /\b(?:return it|send it back|return this|send this back)\b/.test(context))
+          add(/\bcredit\b/.test(context) ? 'creditDays' : 'returnDays', days);
       }
 
       if (!negated && PROMISE.test(part)) add('promise', PROMISE.exec(part)[0]);
@@ -176,6 +195,7 @@ export function extractClaims(text) {
           if (REFUND.test(part)) add('decision', FULL_REFUND.test(part) ? 'full_refund' : 'refund');
           if (STORE_CREDIT.test(part)) add('decision', 'store_credit');
           if (EXCHANGE.test(part)) add('decision', 'exchange');
+          if (ACCEPTED.test(part)) add('decision', 'accepted');
         }
       }
 
@@ -204,8 +224,10 @@ const ruleFor = field => RULE_IDS.find(id => RULES[id].fields.includes(field));
 
 export function findContradictions(facts, reply, ruleIds = RULE_IDS) {
   const issues = extractClaims(reply)
-    .filter(claim => isFalse(facts, claim.field, claim.value) && !harmlessDay(facts, claim))
-    .map(claim => ({ ...claim, rule: ruleFor(claim.field), message: `${claim.field} is stated as ${claim.value}, which the source facts contradict` }));
+    .filter(claim => (claim.denied ? !isFalse(facts, claim.field, claim.value) : isFalse(facts, claim.field, claim.value)) && !harmlessDay(facts, claim))
+    .map(claim => ({ ...claim, rule: ruleFor(claim.field), message: claim.denied
+      ? `${claim.field} is denied as ${claim.value}, but the source facts say that value is true`
+      : `${claim.field} is stated as ${claim.value}, which the source facts contradict` }));
   const text = normalise(reply);
   if (facts.needsHumanApproval && /refund|₹|\brs\b|\binr\b|rupee|money back/.test(text) && !APPROVAL_WORD.test(text))
     issues.push({ field: 'needsHumanApproval', value: 'missing', text: '', rule: 'approval', message: 'refund is stated without saying it still needs human approval' });

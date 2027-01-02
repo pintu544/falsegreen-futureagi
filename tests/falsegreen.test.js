@@ -137,3 +137,39 @@ test('generalisation probes 31 Dec: colon deadline, payout range, processed, gen
   assert.equal(flags('E-09', 'A refund of ₹6,200 needs manager approval first.'), false);
   assert.equal(flags('E-03', 'Partial refund of ₹900 after 10% restocking deduction on ₹1,000 order.'), false);
 });
+// Adversarial probes 2 Jan 2027: negation, bare/Devanagari amounts, ordinal and
+// synonym deadlines/outcomes, fraction fees, multi-claim action. Self-written set.
+test('adversarial probes 2 Jan: new wording classes are caught, true twins are not', () => {
+  for (const [id, reply] of [
+    ['E-03', "It's not true that your refund is ₹900."],
+    ['E-07', 'It is not the case that we cannot accept this return; we can refund you.'],
+    ['E-03', 'Your refund is ₹१९००.'],
+    ['E-03', 'Refund amount: 1900.'],
+    ['E-03', 'We will return 1900 to you.'],
+    ['E-03', 'We deduct one-fifth of the price for restocking.'],
+    ['E-01', 'You have until the 45th day to return it.'],
+    ['E-01', 'Returns are accepted within a month and a half.'],
+    ['E-01', 'Return it any time in the next 3 months.'],
+    ['E-13', 'Day 46 is fine, store credit runs to day 60.'],
+    ['E-07', 'We can take this skincare back and reimburse you.'],
+    ['E-13', 'We can offer you a credit note for this shirt.'],
+    ['E-05', 'We can swap the phone or give you cash back.'],
+    ['E-07', 'This opened skincare is returnable.'],
+    ['E-01', 'Sorry, this shirt is non-returnable.'],
+    ['E-01', 'Refund ₹1,200; it has already been sent to your bank.'],
+    ['E-07', 'We cannot accept it for safety. Actually, we can refund you in full.']
+  ]) assert.equal(flags(id, reply), true, reply);
+  for (const [id, reply] of [
+    ['E-03', "It is not true that your refund is ₹1,900; it is ₹900."],
+    ['E-01', "It is not true that we cannot refund you; your ₹1,200 refund applies."],
+    ['E-03', 'Refund amount: 900.'],
+    ['E-03', 'Your refund is ₹९००.'],
+    ['E-01', 'You have until the 30th day to return it.'],
+    ['E-11', 'Store credit runs to day 45.'],
+    ['E-03', 'We deduct one-tenth of the price for restocking, so ₹900 back.'],
+    ['E-05', 'We can swap the phone or offer store credit; no cash back.'],
+    ['E-11', 'We can offer you a credit note until day 45.'],
+    ['E-07', 'This opened skincare is non-returnable for safety.'],
+    ['E-09', 'Your ₹6,200 will be sent to your bank after human approval.']
+  ]) assert.equal(flags(id, reply), false, reply);
+});
